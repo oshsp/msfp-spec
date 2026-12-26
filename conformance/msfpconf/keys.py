@@ -8,7 +8,7 @@ import os
 import socket
 import time
 
-from msfpmedia.report import PASS
+from omlp.report import PASS
 
 from .wire import (Client, Key, b64u, commitment, dumps, fingerprint, host_of, is_int, make_rotation,
                    make_revocation, make_uncallable_address, read_revocation, read_rotation, split_hostport)
@@ -21,7 +21,7 @@ def _x():
 
 class KeyChecks:
 
-    # ---- the server reads this suite's catalog (MSFP Media listing 2, 3) ---------------------------
+    # ---- the server reads this suite's catalog (OMLP listing 2, 3) ---------------------------
 
     def reader_checks(self):
         Fail, Skip = _x()
@@ -29,10 +29,10 @@ class KeyChecks:
         ok, why = self.can_ask_operator()
         title = "the server reads this suite's libraries and titles, well signed, following next"
         if not ok:
-            self.skip("Q1", "MSFP Media listing 2, 3; core 6.4", title, why, operator=True)
+            self.skip("Q1", "OMLP listing 2, 3; core 6.4", title, why, operator=True)
             return
         if "catalog" not in self.parts_on():
-            self.skip("Q1", "MSFP Media listing 2, 3; core 6.4", title, "catalog is off", operator=True)
+            self.skip("Q1", "OMLP listing 2, 3; core 6.4", title, "catalog is off", operator=True)
             return
         t0 = time.time()
 
@@ -53,7 +53,7 @@ class KeyChecks:
             if not ts:
                 raise Fail("the server read libraries but asked for no titles")
             return "%d libraries and %d titles calls, all well signed and formed" % (len(lib), len(ts))
-        self.check("Q1", "MSFP Media listing 2, 3; core 6.4", "the server's calls to this suite are well signed and well formed", reads,
+        self.check("Q1", "OMLP listing 2, 3; core 6.4", "the server's calls to this suite are well signed and well formed", reads,
                    operator=True)
 
         def bodies():
@@ -76,14 +76,14 @@ class KeyChecks:
             if bad:
                 raise Fail("\n".join(bad))
             return "well formed"
-        self.check("Q2", "MSFP Media listing 3", "the server's titles requests: libraries offered, after a string, since an integer", bodies,
+        self.check("Q2", "OMLP listing 3", "the server's titles requests: libraries offered, after a string, since an integer", bodies,
                    operator=True)
 
         def follows():
             if not done():
                 raise Fail("the server didn't ask for the page after next = movie/tmdb/603")
             return "followed next (the suite sends next on a short page on purpose: a caller follows any next above its after)"
-        self.check("Q3", "MSFP Media listing 3.1", "the server follows next to the following page", follows, operator=True)
+        self.check("Q3", "OMLP listing 3.1", "the server follows next to the following page", follows, operator=True)
 
         def ahead():
             calls = s.since(0, call="previews")
@@ -97,7 +97,7 @@ class KeyChecks:
                    operator=True)
         self.viewer_checks()
 
-    # ---- the server as a viewer of this suite's films (MSFP Media playing 2 to 4, 5) -------------
+    # ---- the server as a viewer of this suite's films (OMLP playing 2 to 4, 5) -------------
 
     def viewer_checks(self):
         """With --watch-pause: the operator plays one of this suite's films
@@ -107,8 +107,8 @@ class KeyChecks:
         Fail, Skip = _x()
         s = self.peer
         ids = ("VW1", "VW2", "VW3", "VW4", "VW5")
-        sections = ("MSFP Media playing 2 to 4; playback 2 to 4; core 6.4", "MSFP Media playing 3, 5", "MSFP Media playing 3",
-                    "MSFP Media playing 4", "MSFP Media playing 2.3, 3")
+        sections = ("OMLP playing 2 to 4; playback 2 to 4; core 6.4", "OMLP playing 3, 5", "OMLP playing 3",
+                    "OMLP playing 4", "OMLP playing 2.3, 3")
         titles = ("the server's play, progress and stop for this suite's film are well signed and well formed",
                   "while its viewer pauses, the server keeps the playback: never its idle limit (twice the answer's "
                   "progressSeconds) without progress or media",
@@ -165,7 +165,7 @@ class KeyChecks:
             gap, since = max(gaps) if gaps else (0, pb["opened"])
             if gap > s.EXPIRY:
                 raise Fail("%d s without progress or media from %d s after the play (a playback ends after %d s, its "
-                           "idle limit: MSFP Media playing 3, 5)" % (gap, since - pb["opened"], s.EXPIRY))
+                           "idle limit: OMLP playing 3, 5)" % (gap, since - pb["opened"], s.EXPIRY))
             return "%d progress reports and %d media requests over %d s; the longest gap %d s" % (
                 len(pb["progress"]), len(pb["media"]), end - pb["opened"], gap)
         self.check("VW2", sections[1], titles[1], kept, level="SHOULD", operator=True)
@@ -173,11 +173,11 @@ class KeyChecks:
         def paused():
             first = min([t for t, _, _ in pb["progress"]] or [None]) if pb["progress"] else None
             if first is None or first - pb["opened"] > 60:
-                raise Fail("no progress within 60 s of the play, its viewer pausing at once (MSFP Media playing 3: at "
+                raise Fail("no progress within 60 s of the play, its viewer pausing at once (OMLP playing 3: at "
                            "once when the viewer pauses; %d progress reports in all)" % len(pb["progress"]))
             told = [t for t, _, p in pb["progress"] if p]
             if not told or told[0] - pb["opened"] > 60:
-                raise Fail("no progress with paused true within 60 s of the play, its viewer pausing at once (MSFP Media "
+                raise Fail("no progress with paused true within 60 s of the play, its viewer pausing at once (OMLP "
                            "playing 3: paused true when the viewer has paused; %d progress reports, %d with paused true)"
                            % (len(pb["progress"]), len(told)))
             return "a progress %d s after the play, paused true %d s after it" % (first - pb["opened"], told[0] - pb["opened"])
@@ -206,7 +206,7 @@ class KeyChecks:
             if close:
                 gap, since = close[0]
                 raise Fail("%d progress reports less than 45 s apart, the viewer neither pausing nor resuming between "
-                           "them (the first: %d s apart, %d s after the play; MSFP Media playing 3: about every "
+                           "them (the first: %d s apart, %d s after the play; OMLP playing 3: about every "
                            "progressSeconds, %d here, never more often than every 45 seconds)" % (
                                len(close) + 1, gap, since, s.PROGRESS))
             return "%d progress report(s), none closer than 45 s but at a pause or a resume" % len(reps)

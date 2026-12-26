@@ -3,7 +3,7 @@
 **Draft.**
 
 The `playback` part carries
-[MSFP Media version 0's playing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md)
+[OMLP version 0's playing](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md)
 between paired servers: `play`, `progress` and `stop`, the deliveries,
 a playback's states and endings, and downloads are as playing says. A
 viewer's server starts, keeps and stops a playback of a title a peer
@@ -48,7 +48,7 @@ specifications.
 ## 1. Terms
 
 Copy, playback, ticket, delivery, purpose and viewer session are as in
-[playing section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#1-terms).
+[playing section 1](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#1-terms).
 Between servers:
 
 - **Owning server**: the server that holds a title's copy and streams
@@ -62,7 +62,7 @@ Between servers:
 ## 2. play
 
 `play`, under the peer's base path, is
-[playing section 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#2-play).
+[playing section 2](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#2-play).
 MSFP adds:
 
 - **The purpose `scan`** (section 8), with its row of the table of
@@ -71,7 +71,7 @@ MSFP adds:
 - **No capability list.** The ask is always explicit: `delivery`, or
   none for the baseline. A `play` with `capabilities` is refused (`400`),
   so that no device is ever described to a peer
-  ([playing section 2.8](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#28-the-capability-list)).
+  ([playing section 2.8](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#28-the-capability-list)).
 - **The carrier's limits** of playing section 2.2 are this part's
   (section 5). At step 2, a limit of 0 for the purpose, `streams` for
   `play`, `downloads` for `download`, `scansPerDay` for `scan`, is
@@ -89,7 +89,7 @@ MSFP adds:
   1,073,741,824; missing, not an integer or out of range, the viewer's
   server counts on 4,194,304 (4 MiB); with another purpose, it is
   ignored.
-- **Refusals** ([playing section 2.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#25-refusals)),
+- **Refusals** ([playing section 2.5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#25-refusals)),
   besides the language's: `409` `stream-limit-reached`, the carrier's
   refusal for its limits, which the viewer's server tells the viewer as
   busy now; `429` `rate-limited`
@@ -103,14 +103,14 @@ MSFP adds:
 Test cases: MSFP's, `requests` (the purpose scan, and a capability list
 refused), `deliveries` (a scan's file) and `answers` (a scan answer's
 scanBytes) in [vectors/v0/playback.json](../../vectors/v0/playback.json).
-The language's, which hold under any carrier, are in MSFP Media's
-[vectors/v0/playing.json](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/playing.json),
+The language's, which hold under any carrier, are in OMLP's
+[vectors/v0/playing.json](https://github.com/oshsp/omlp/blob/main/vectors/v0/playing.json),
 MSFP's `409` `stream-limit-reached` being the carrier's refusal there.
 
 ## 3. progress
 
 `progress`, under the peer's base path, is
-[playing section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#3-progress).
+[playing section 3](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#3-progress).
 A `progress` of a playback of another pairing is refused as playing
 says of another caller's (`410` `playback-stopped`). A `progress` of a
 scan (section 8) is answered `200` and changes nothing.
@@ -118,7 +118,7 @@ scan (section 8) is answered `200` and changes nothing.
 ## 4. stop
 
 `stop`, under the peer's base path, is
-[playing section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#4-stop).
+[playing section 4](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#4-stop).
 A playback ID of another pairing changes nothing.
 
 ## 5. Limits
@@ -197,10 +197,10 @@ anything.
   `replaces` it count as one, against every cap here and in its pool
   (section 5): when the new `play` is checked, the old one is counted
   as ended
-  ([playing section 2.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#23-the-answer)).
+  ([playing section 2.3](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#23-the-answer)).
   Across the server: its transcode
   budget
-  ([playing section 2.6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks)),
+  ([playing section 2.6](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks)),
   less the transcodes it keeps for its own people; a download's
   transcode takes one from that budget, but none of the pairing's
   `transcodes`. A server whose media server has no such budget makes
@@ -234,7 +234,7 @@ anything.
   server.
 
 A playback's states, and the endings that aren't the federation's, are
-[playing section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings).
+[playing section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings).
 
 ### 6.2 Limits at once
 
@@ -252,7 +252,7 @@ pool and counting the playback in it is that same one step.
 ### 6.3 How a playback ends
 
 Besides the endings of
-[playing section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings),
+[playing section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings),
 a live playback ends, and its ticket stops working at once, when:
 
 - the pairing ends, the caller is no longer `paired`, or its key is
@@ -269,7 +269,7 @@ than its lifetime.
 ## 7. Downloads
 
 Downloads are
-[playing section 6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#6-downloads).
+[playing section 6](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#6-downloads).
 Between servers they are the owning server's choice, off by default
 (`downloads` 0, section 5).
 
@@ -279,14 +279,14 @@ Between servers they are the owning server's choice, off by default
   (section 6). Over `downloads` or `downloadsPerDay`: `409`
   `stream-limit-reached`.
 - **The speed cap** is `downloadKbps`, paced as
-  [fetching section 4.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#43-downloads)
+  [fetching section 4.3](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#43-downloads)
   says.
 - **Download shown only where allowed.** A viewer's server shows Download
   only for titles of a peer whose `limits` allow downloads (`downloads`
   above 0).
 
-Test cases: `downloads` in MSFP Media's
-[vectors/v0/playing.json](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/playing.json).
+Test cases: `downloads` in OMLP's
+[vectors/v0/playing.json](https://github.com/oshsp/omlp/blob/main/vectors/v0/playing.json).
 
 ## 8. Scan access
 
@@ -321,7 +321,7 @@ pairing and per group, with a number of scans a day.
 - **Rate-limited.** The owning server serves a scan's reads at most 2 at
   once (more: `503`), and may pace them as it paces downloads.
 - **The ticket** lasts 10 minutes from the answer, and the idle limit
-  holds ([playing section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)),
+  holds ([playing section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)),
   counted on media requests alone: twice the scan answer's
   `progressSeconds` (2 minutes by default), as for any playback. The viewer's server sends `stop` when
   its media server is done reading. It sends no `progress` for a scan.
@@ -339,7 +339,7 @@ Test cases: `scans` in
 ## 9. Security considerations
 
 Playing's
-[security considerations](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#7-security-considerations)
+[security considerations](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#7-security-considerations)
 hold. Between servers:
 
 - **The ticket** is carried by `play`'s answer. That is why `play` needs
@@ -358,8 +358,8 @@ hold. Between servers:
 ## 10. Open questions
 
 The section numbers in the list below are those this part had before
-proposal 19 moved the language to MSFP Media: sections 2, 3 and 4 are
-now [playing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md)'s
+proposal 19 moved the language to OMLP: sections 2, 3 and 4 are
+now [playing](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md)'s
 sections 2, 3 and 4, sections 6.1 and 6.3 are playing section 5
 (MSFP's own endings stay in section 6.3), and section 7 is playing
 section 6 (the limits on downloads stay in section 7).
@@ -471,8 +471,8 @@ Settled while msfp-go was written (2026-11-22), as the text reads:
     is a title that is neither the request's nor of its queue (`400`).
 26. ~~**`paused` on a `stop`**~~ Superseded twice: `paused` left
     `progress` with proposal 17, then came back to `progress` by the
-    owner's decision (MSFP Media
-    [playing section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#3-progress)
+    owner's decision (OMLP
+    [playing section 3](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#3-progress)
     and its open question 3): a boolean in `progress`, refused in another
     form; on `stop` it is still an unknown member.
 27. ~~**An answer track's `channels`**~~ Superseded: the answer carries
@@ -493,17 +493,17 @@ form, to be confirmed:
     transcode~~ Superseded by the owner's decision of 2026-11-29: a
     transcode that converts nothing, an audio-only copy with `audioCodec`
     `copy` among them, takes no transcode
-    ([playing section 2.6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks)).
+    ([playing section 2.6](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks)).
 
-**Proposal 19** (adopted 2026-11-26, [MSFP Media](../../proposals/0019-msfp-media.md)):
-the language of this part moved to MSFP Media's playing; this part keeps
+**Proposal 19** (adopted 2026-11-26, [OMLP](../../proposals/0019-omlp.md)):
+the language of this part moved to OMLP's playing; this part keeps
 the limits, what the owning server enforces, the limits on downloads and
 scan access.
 
 Since proposal 19, a target the owning server doesn't make (a remux's
 media type, a transcode codec, `copy`, `range` or `burnSubtitle`) is
 refused with `409` `target-refused`, not `delivery-refused`
-([MSFP Media's base, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals));
+([OMLP's base, section 4](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#4-refusals));
 items 18, 19 and 30 above are written so. Choices of the writing:
 
 32. **`capabilities` is refused** between servers (`400`), not ignored

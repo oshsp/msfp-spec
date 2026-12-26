@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks an MSFP version 0 server against spec/v0/ and the MSFP Media
+"""Checks an MSFP version 0 server against spec/v0/ and the OMLP
 version 0 it carries, as a peer would.
 
     python3 conformance/run.py --code '<pairing code from the server>' \\
@@ -13,17 +13,17 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-if "--media" in sys.argv[:-1]:        # read before msfpconf looks for msfp-media's package
-    os.environ["MSFP_MEDIA"] = sys.argv[sys.argv.index("--media") + 1]
+if "--media" in sys.argv[:-1]:        # read before msfpconf looks for omlp's package
+    os.environ["OMLP"] = sys.argv[sys.argv.index("--media") + 1]
 
 from msfpconf import __version__  # noqa: E402
 from msfpconf.checks import Suite  # noqa: E402
-from msfpmedia.report import Report  # noqa: E402
+from omlp.report import Report  # noqa: E402
 
 
 def parser():
     ap = argparse.ArgumentParser(description="MSFP version 0 conformance suite (spec/v0/: core 0, catalog, playback, "
-                                             "media, video and music; and MSFP Media version 0, which they carry)")
+                                             "media, video and music; and OMLP version 0, which they carry)")
     ap.add_argument("--code", help="a pairing code the server's operator made (msfp-pair-0.…); it is used: one code per run")
     ap.add_argument("--group-code", help="a code of a group the server's operator made (groups 2), of the same server as "
                     "--code: the suite joins it through group-join (groups 8.4), its operator accepts, and the group "
@@ -66,8 +66,8 @@ def parser():
     ap.add_argument("--load-count", type=int, default=1000, help="how many calls the burst sends (default 1000)")
     ap.add_argument("--end", action="store_true", help="end the pairing at the end (core 7.4): the server forgets the suite")
     ap.add_argument("--skip", default="", help="check IDs or ID prefixes to skip, comma-separated (for example AD,X1,U)")
-    ap.add_argument("--media", help="msfp-media's checkout, whose conformance/msfpmedia holds MSFP Media's checks "
-                                    "(default: ../msfp-media, beside this repository)")
+    ap.add_argument("--media", help="omlp's checkout, whose conformance/omlp holds OMLP's checks "
+                                    "(default: ../omlp, beside this repository)")
     ap.add_argument("--json", help="also write the results to this file")
     ap.add_argument("-v", "--verbose", action="store_true", help="show the whole detail of passing checks too")
     return ap

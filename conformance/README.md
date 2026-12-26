@@ -6,10 +6,10 @@ server against [version 0](../spec/v0/README.md): the
 [catalog](../spec/v0/catalog.md), [playback](../spec/v0/playback.md),
 [media](../spec/v0/media.md), [video](../spec/v0/video.md) and, when the
 server lists it, [music](../spec/v0/music.md), and the
-[MSFP Media version 0](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md)
+[OMLP version 0](https://github.com/oshsp/omlp/blob/main/spec/v0/README.md)
 those parts carry
-([proposal 19](../proposals/0019-msfp-media.md): the language of titles,
-copies, `play`, `progress`, `stop` and fetching is MSFP Media's; MSFP
+([proposal 19](../proposals/0019-omlp.md): the language of titles,
+copies, `play`, `progress`, `stop` and fetching is OMLP's; MSFP
 keeps the federation's rules), as revised by
 [proposal 16](../proposals/0016-version-0-revision.md) (copies in the
 catalog, extras, `local` titles and their image, deliveries, restarts,
@@ -17,7 +17,7 @@ downloads, scan access, previews, files by byte ranges and complete HLS)
 and [proposal 17](../proposals/0017-neutrality.md) as frozen: no
 capability list between servers (a `play` asks a `delivery`, or none
 for the baseline, its picture defined; MSFP refuses `capabilities` with
-`400`), the rule for unknown values of MSFP Media's base section 3
+`400`), the rule for unknown values of OMLP's base section 3
 (tokens and media types kept in facts; in requests ignored, or refused
 when they name what to serve: `409` `delivery-refused` for the delivery,
 `409` `target-refused` for a target; `400` only when malformed), copies by `mediaType` with the registry's tokens, `codecs`
@@ -31,7 +31,7 @@ type, a transcode's `copy` and `range`, the scan's cap in its answer,
 previews on demand, the choice of copy and audio reduced to the
 normative minimum, music queue entries with their own copy and delivery,
 lyrics synced by their starts, and no name in groups' `group-pair` and
-mail; and with what MSFP Media added: `libraries` optional in `titles`,
+mail; and with what OMLP added: `libraries` optional in `titles`,
 its filters `kind` and `under`, `target-refused` apart from
 `delivery-refused`, `gone`, `paused` in `progress`, `progressSeconds` in
 `play`'s answer with the idle limit twice it, and `replaces`.
@@ -52,16 +52,16 @@ changes, what a server does toward a peer that can't be called, and,
 with `--watch-pause`, the server as a viewer of the suite's films.
 Every check names the file and section it tests, whether that section
 says *must* or *should*, whether it needs the server's operator, and why
-it passed, failed or was skipped. A document of MSFP Media is named so
-(`MSFP Media playing 2.7`, `MSFP Media fetching 2.1`, `MSFP Media video
+it passed, failed or was skipped. A document of OMLP is named so
+(`OMLP playing 2.7`, `OMLP fetching 2.1`, `OMLP video
 5.3`); a document named alone is MSFP's spec/v0 (`core 6.4`, `playback
 5`, `media 4.2`, `video 5.5`); groups of sections of different documents
 are separated by `;`.
 
-MSFP Media's checks are msfp-media's: the package `msfpmedia` in
-[msfp-media's conformance/](https://github.com/oshsp/msfp-media/tree/main/conformance),
+OMLP's checks are omlp's: the package `omlp` in
+[omlp's conformance/](https://github.com/oshsp/omlp/tree/main/conformance),
 which holds the checks of the language (listing, playing, fetching,
-video, music), its readers and their self-test against MSFP Media's
+video, music), its readers and their self-test against OMLP's
 vectors. This suite runs them through its MSFP carrier
 (`msfpconf/carrier.py`: its signed calls, the stream root, MSFP's
 limits and their refusal, `409` `stream-limit-reached`, the purpose
@@ -69,9 +69,9 @@ scan, the refusal of a browser's fetch) and keeps MSFP's own checks:
 pairing, `hello`, keys, signatures, rotation, revocation, addresses,
 groups, the peer, a libraries answer's `limits`, scans, the race for the
 last stream and the switch of `local` titles (`msfpconf/parts.py`, run
-in their place among MSFP Media's). It needs a checkout of msfp-media
-beside this repository (`../msfp-media`), or the one `--media` names
-(the environment's `MSFP_MEDIA` too); it says so and stops without one.
+in their place among OMLP's). It needs a checkout of omlp
+beside this repository (`../omlp`), or the one `--media` names
+(the environment's `OMLP` too); it says so and stops without one.
 
 It needs Python 3 and its standard library, nothing else (tested with
 Python 3.13). Ed25519 is bundled in pure Python (the reference code of
@@ -176,7 +176,7 @@ With `--watch-pause`, the suite is also the owning server of its three
 films: it answers `play` with a playback of a two-second clip (served as
 it is, with ranges, under its stream root), with `progressSeconds` 60,
 and ends a playback it hears nothing of for its idle limit, twice that:
-2 minutes, as MSFP Media's playing sections 3 and 5 say. The checks VW1
+2 minutes, as OMLP's playing sections 3 and 5 say. The checks VW1
 to VW5 look at the server as a viewer: its `play` well signed and
 formed (no capability list), the playback kept while its viewer pauses
 (no 2 minutes without `progress` or a media request), the pause
@@ -208,7 +208,7 @@ its own test server this way.
 | `--uncallable-watch SECONDS` | how long the suite watches that nothing connects to it once it says it can't be called (20) |
 | `--connect host:port` | connects elsewhere than the server's address says, the requests staying signed for the address |
 | `--key FILE` | keeps the suite's key between runs |
-| `--media DIR` | msfp-media's checkout, for MSFP Media's checks (default: `../msfp-media`, beside this repository) |
+| `--media DIR` | omlp's checkout, for OMLP's checks (default: `../omlp`, beside this repository) |
 | `--json FILE` | the results as JSON |
 | `-v` | the whole detail of passing checks too |
 
@@ -233,16 +233,16 @@ The run goes in this order; the counts are the checks in each group.
 | J | 2 | core 2.3 | I-JSON and types: twice-named members, surrogates, noncharacters, bad UTF-8, a byte order mark, `null`, wrong types refused; white space and unknown members accepted |
 | G | 10 | core 2.2, 2.4, 3, 6.2, 6.4 | signatures: dates, nonces, keys and signatures outside their one form, another host, path or key, duplicate headers, a query, percent-encoding, the media type, `Sec-Fetch-Site`, content codings, a body over 64 KiB; each answered exactly the unsigned `404` (a `500` or another unsigned status fails) |
 | N | 3 | core 6.5, 6.3 | replay, a nonce used again, the answer bound to the nonce and the media type (N3: two answers' signatures differ, and the suite's own reader refuses each one's signature moved onto the other or under another media type; a server can't fail it otherwise, since every signed answer is already verified over its own nonce) |
-| L | 5 | MSFP Media listing 2; playback 5; music 5.1 | `libraries`: IDs (no `kind`: a note when sent), `limits` (streams and downloads to 1,000, scans; `scanBytes` left them) and their ranges, opaque and stable IDs, bad bodies |
-| T | 15 | MSFP Media listing 3, 3.1 to 3.6, 4; catalog 5; MSFP Media video 3, 4; MSFP Media music 2, 3 | `titles`: canonical keys of every scheme (`tmdb`, `tvdb`, `mb`, `local`), the kind each names (no `kind` member), libraries, every copy as a caller keeps it (`mediaType`, open tokens, `codecs` required and readable for `h264`, `hevc`, `av1`, `vp9`, `aac`, `dts`, exact values, `fps` as a fraction, H.273 `colour`, `hdr` without `hdr10`, `hlg`, `dv`, `parts` as a count, `endMs`, `previewLayout` in its bounds, at most 16 copies), extras (themes among them) and `local` descriptions, `with`, `ids` (only on episodes and `tvdb` titles; music's on `mb` titles), music's descriptions (`mediaType`, `primaryType`, `secondaryTypes`, a track's dates and genres); order, paging, pages within 5,000 titles and 3 MiB with `next` whenever titles remain; `since` and `seq`, bad requests, the first library, changes adding up; extras only with their title; (`--watch-local`) `local` titles following the owner's switch (catalog 5); `titles` without `libraries` (every library the suite may see), with `kind` (that kind alone; a token that is no kind, none) and with `under` (the titles directly under that key, by MSFP Media listing 3.6's table; always the whole list), malformed filters a signed `404`. Members proposal 17 dropped are noted, not failed (a caller ignores them) |
-| I | 4 | MSFP Media listing 4.4; MSFP Media base 4; MSFP Media fetching 1, 3.4, 4.2 | the `image` call: `{"ticket"}`, no URL; a `local` title's image at `<stream root><ticket>/image` (a JPEG or PNG within 1 MiB and 4,096 pixels), that ticket opening nothing else, HEAD `405`, its refusals (`400`, `404`), a local title no longer held (`404` `gone`, should, after T9) |
-| PB | 27 | MSFP Media playing 2 to 6; MSFP Media base 3, 4; MSFP Media video 5; MSFP Media fetching 1; playback 2, 5 to 8 | `play`: the `400`s of MSFP Media's `vectors/v0/playing.json` and of this repository's `vectors/v0/playback.json` (members, `purpose`, `delivery`, `mediaType`, `transcode`, `replaces`, values that aren't tokens or media types, and `capabilities`, which MSFP refuses whatever it holds, and the scan's forms), keys not offered (`404`), a title no longer held (`404` `gone`, should, after T9), the answer as a viewer's server keeps it (an opaque playback ID and ticket of 128 bits, no URLs, its `etag`, `versionId` and `audioTrack` the catalog's, `subtitles` in video 5.4's forms for the formats it lists, `fontCount`, `progressSeconds` from 45 to 120 when sent), no `delivery` (the baseline: HLS, left as it is only when within H.264 High 4.1 8-bit SDR BT.709 and AAC-LC stereo 48 kHz); `progress` and `stop` with `at` and their bounds (`paused` a boolean in `progress`, `400` otherwise); the choice (only the normative minimum: a copy or audio track named wins; without one, the first copy and the file's default audio); the streams limit and the race for the last stream; `replaces` (the old playback ends with the new one's `200`, the two counted as one stream; one naming no live playback ignored); `delivery` `file`, `remux` (`video/mp4`), `transcode` (or `409` `delivery-refused` or `target-refused`), a transcode's video `copy` (the playlist's `CODECS` the copy's own) and `range` (`sdr` without `VIDEO-RANGE` PQ or HLG, `keep` made or refused), `burnSubtitle` with video `copy` refused (`target-refused`), a copy of several parts refused as `file` (`delivery-refused`), a restart on the same `etag` and bytes, the answer's `audioRenditions` matching the playlist; downloads (`409` when off, beside the streams, within `downloads`, the speed cap, late reports with `at`); scans (`409` when off, no stream used, `scanBytes` in the answer, reads cut at it, then `416`, the ticket opening the file only); unknown tokens and media types naming what to serve refused with `409`: `delivery-refused` for a `delivery`, `target-refused` for a remux's `mediaType`, a transcode codec or `range`; an unknown member ignored |
-| M | 12 | MSFP Media fetching 1 to 4.2; MSFP Media playing 2.7; MSFP Media video 5.5, 6; media 2 | the media of the first `play`, at the URLs the suite builds from the ticket: the HLS subset, playlists complete from the first fetch and the same on every fetch, the baseline's in MPEG-TS segments (no `#EXT-X-MAP`, and its first segment's bytes MPEG-TS packets: `0x47` every 188 bytes), renditions' names, segments, ranges (`206` and `416`), refusals (a query, browser headers, an unknown ticket), `405` for HEAD and other methods, WebVTT parts and whole tracks in their rebuilt form, ASS parts and whole tracks, picture parts, fonts 0 to `fontCount` − 1, a preview sheet under the playback's ticket by the catalog's `previewLayout`, and `404` for the names past the answer's counts (a font at `fontCount`, the sheet at the sheet count, a track not served apart in that form, a queue entry not asked) |
-| F | 4 | MSFP Media fetching 2, 3.2 | the file of a `delivery` `file`: `200` with the catalog's exact size, `ETag` and `Accept-Ranges` (a file over 64 MiB: its headers and first 64 KiB, the connection then closed); ranges with `Content-Range` against the exact size, `416` with `bytes */<size>`; stable bytes, compared over what each `206`'s `Content-Range` says it served (a non-empty overlap required; `bytes=-16` must be a `206` of the last bytes); HEAD `405`, conditional headers ignored |
-| PV | 4 | MSFP Media video 5.5, 5.6; MSFP Media base 4; MSFP Media fetching 4.2 | `previews`: `{"ticket", "etag"}` for a copy with a `previewLayout`, no URL, the catalog's `etag`; its sheets by the catalog's layout under that ticket, `404` past the count; the ticket opening only its sheets; its refusals (`404` for a copy without `previewLayout`); a title no longer held (`404` `gone`, should, after T9) |
-| MU | 5 | MSFP Media music 5, 5.2, 6; MSFP Media base 4 | (music on, tracks offered) a track's play, audio only; a queue of entries (one naming its own copy), no URLs, their streams at `<stream root><ticket>/queue/<n>/`, `404` past the queue, and no queued track left out that plays on its own; malformed queues (`400`); lyrics and their refusals; lyrics of a track no longer held (`404` `gone`, should, after T9) |
-| Q | 4 | MSFP Media listing 2, 3; core 6.4; video 5.5 | the server as a reader of the suite's catalog: its calls well signed, its `titles` requests, following `next`; no `previews` call nor sheet fetched while it reads (the suite's copies carry a `previewLayout`) |
-| VW | 5 | MSFP Media playing 2 to 5; playback 2 to 4; core 6.4 | (`--watch-pause`) the server as a viewer of the suite's films: its `play` well signed and formed (no capability list, a `replaces` of a playback ID's form), the playback kept while paused (within the idle limit, twice the answer's `progressSeconds`), the pause reported at once with `paused` `true` (a `progress` within 60 s), `stop` at the end, reports no more often than every 45 s but at one change of `paused` (the run pauses once: further flips closer than 45 s fail VW5) |
+| L | 5 | OMLP listing 2; playback 5; music 5.1 | `libraries`: IDs (no `kind`: a note when sent), `limits` (streams and downloads to 1,000, scans; `scanBytes` left them) and their ranges, opaque and stable IDs, bad bodies |
+| T | 15 | OMLP listing 3, 3.1 to 3.6, 4; catalog 5; OMLP video 3, 4; OMLP music 2, 3 | `titles`: canonical keys of every scheme (`tmdb`, `tvdb`, `mb`, `local`), the kind each names (no `kind` member), libraries, every copy as a caller keeps it (`mediaType`, open tokens, `codecs` required and readable for `h264`, `hevc`, `av1`, `vp9`, `aac`, `dts`, exact values, `fps` as a fraction, H.273 `colour`, `hdr` without `hdr10`, `hlg`, `dv`, `parts` as a count, `endMs`, `previewLayout` in its bounds, at most 16 copies), extras (themes among them) and `local` descriptions, `with`, `ids` (only on episodes and `tvdb` titles; music's on `mb` titles), music's descriptions (`mediaType`, `primaryType`, `secondaryTypes`, a track's dates and genres); order, paging, pages within 5,000 titles and 3 MiB with `next` whenever titles remain; `since` and `seq`, bad requests, the first library, changes adding up; extras only with their title; (`--watch-local`) `local` titles following the owner's switch (catalog 5); `titles` without `libraries` (every library the suite may see), with `kind` (that kind alone; a token that is no kind, none) and with `under` (the titles directly under that key, by OMLP listing 3.6's table; always the whole list), malformed filters a signed `404`. Members proposal 17 dropped are noted, not failed (a caller ignores them) |
+| I | 4 | OMLP listing 4.4; OMLP base 4; OMLP fetching 1, 3.4, 4.2 | the `image` call: `{"ticket"}`, no URL; a `local` title's image at `<stream root><ticket>/image` (a JPEG or PNG within 1 MiB and 4,096 pixels), that ticket opening nothing else, HEAD `405`, its refusals (`400`, `404`), a local title no longer held (`404` `gone`, should, after T9) |
+| PB | 27 | OMLP playing 2 to 6; OMLP base 3, 4; OMLP video 5; OMLP fetching 1; playback 2, 5 to 8 | `play`: the `400`s of OMLP's `vectors/v0/playing.json` and of this repository's `vectors/v0/playback.json` (members, `purpose`, `delivery`, `mediaType`, `transcode`, `replaces`, values that aren't tokens or media types, and `capabilities`, which MSFP refuses whatever it holds, and the scan's forms), keys not offered (`404`), a title no longer held (`404` `gone`, should, after T9), the answer as a viewer's server keeps it (an opaque playback ID and ticket of 128 bits, no URLs, its `etag`, `versionId` and `audioTrack` the catalog's, `subtitles` in video 5.4's forms for the formats it lists, `fontCount`, `progressSeconds` from 45 to 120 when sent), no `delivery` (the baseline: HLS, left as it is only when within H.264 High 4.1 8-bit SDR BT.709 and AAC-LC stereo 48 kHz); `progress` and `stop` with `at` and their bounds (`paused` a boolean in `progress`, `400` otherwise); the choice (only the normative minimum: a copy or audio track named wins; without one, the first copy and the file's default audio); the streams limit and the race for the last stream; `replaces` (the old playback ends with the new one's `200`, the two counted as one stream; one naming no live playback ignored); `delivery` `file`, `remux` (`video/mp4`), `transcode` (or `409` `delivery-refused` or `target-refused`), a transcode's video `copy` (the playlist's `CODECS` the copy's own) and `range` (`sdr` without `VIDEO-RANGE` PQ or HLG, `keep` made or refused), `burnSubtitle` with video `copy` refused (`target-refused`), a copy of several parts refused as `file` (`delivery-refused`), a restart on the same `etag` and bytes, the answer's `audioRenditions` matching the playlist; downloads (`409` when off, beside the streams, within `downloads`, the speed cap, late reports with `at`); scans (`409` when off, no stream used, `scanBytes` in the answer, reads cut at it, then `416`, the ticket opening the file only); unknown tokens and media types naming what to serve refused with `409`: `delivery-refused` for a `delivery`, `target-refused` for a remux's `mediaType`, a transcode codec or `range`; an unknown member ignored |
+| M | 12 | OMLP fetching 1 to 4.2; OMLP playing 2.7; OMLP video 5.5, 6; media 2 | the media of the first `play`, at the URLs the suite builds from the ticket: the HLS subset, playlists complete from the first fetch and the same on every fetch, the baseline's in MPEG-TS segments (no `#EXT-X-MAP`, and its first segment's bytes MPEG-TS packets: `0x47` every 188 bytes), renditions' names, segments, ranges (`206` and `416`), refusals (a query, browser headers, an unknown ticket), `405` for HEAD and other methods, WebVTT parts and whole tracks in their rebuilt form, ASS parts and whole tracks, picture parts, fonts 0 to `fontCount` − 1, a preview sheet under the playback's ticket by the catalog's `previewLayout`, and `404` for the names past the answer's counts (a font at `fontCount`, the sheet at the sheet count, a track not served apart in that form, a queue entry not asked) |
+| F | 4 | OMLP fetching 2, 3.2 | the file of a `delivery` `file`: `200` with the catalog's exact size, `ETag` and `Accept-Ranges` (a file over 64 MiB: its headers and first 64 KiB, the connection then closed); ranges with `Content-Range` against the exact size, `416` with `bytes */<size>`; stable bytes, compared over what each `206`'s `Content-Range` says it served (a non-empty overlap required; `bytes=-16` must be a `206` of the last bytes); HEAD `405`, conditional headers ignored |
+| PV | 4 | OMLP video 5.5, 5.6; OMLP base 4; OMLP fetching 4.2 | `previews`: `{"ticket", "etag"}` for a copy with a `previewLayout`, no URL, the catalog's `etag`; its sheets by the catalog's layout under that ticket, `404` past the count; the ticket opening only its sheets; its refusals (`404` for a copy without `previewLayout`); a title no longer held (`404` `gone`, should, after T9) |
+| MU | 5 | OMLP music 5, 5.2, 6; OMLP base 4 | (music on, tracks offered) a track's play, audio only; a queue of entries (one naming its own copy), no URLs, their streams at `<stream root><ticket>/queue/<n>/`, `404` past the queue, and no queued track left out that plays on its own; malformed queues (`400`); lyrics and their refusals; lyrics of a track no longer held (`404` `gone`, should, after T9) |
+| Q | 4 | OMLP listing 2, 3; core 6.4; video 5.5 | the server as a reader of the suite's catalog: its calls well signed, its `titles` requests, following `next`; no `previews` call nor sheet fetched while it reads (the suite's copies carry a `previewLayout`) |
+| VW | 5 | OMLP playing 2 to 5; playback 2 to 4; core 6.4 | (`--watch-pause`) the server as a viewer of the suite's films: its `play` well signed and formed (no capability list, a `replaces` of a playback ID's form), the playback kept while paused (within the idle limit, twice the answer's `progressSeconds`), the pause reported at once with `paused` `true` (a `progress` within 60 s), `stop` at the end, reports no more often than every 45 s but at one change of `paused` (the run pauses once: further flips closer than 45 s fail VW5) |
 | R | 2 | core 8.3 | (`--load`) a signed `429` or `503` with `retryAfter`, then calls passing again; a `500` or another answer under load fails R1 |
 | GR | 23 | groups 2, 3, 6 to 8 | (`--group-code`) groups: the group code; `group-sync` from a non-member and about an unknown group (a `404`, plain or signed: see the notes); `group-join` with a wrong proof, an unknown code (signed `404`s), the code (`200` `{}`), again (`409`); accepted, the list pushed (`founded`, the suite's `joined`, every envelope well signed); `group-sync` (every event, `seq` order, `have`; nothing more with a full `have`; every event again when the caller names a checkpoint the server doesn't select, GR18; its pages: `next` whenever `more` is `true`, at most 256 characters, the caller's `after` going on after the last event sent, `state` on the first page only, GR19; an `after` the server never gave answered as without it, GR20); the server as `group-sync`'s caller, served 3 notes it lacks one per page: it goes on with `after` set to `next`, and the `have` and `checkpoint` of its first call (GR21, after GM: it waits up to 13 minutes for the server's own `group-sync`, and skips when none comes); `group-proof` about a checkpoint the server holds no proof of (the signed `404`, GR22); a proof about a checkpoint the suite signed itself, named in `group-push` (`200` `{}`): the server fetches it with `group-proof` and, the checkpoint being no owner's, never names it in `group-sync`'s `proofs` (GR23, inbound only: it waits up to 30 seconds for the fetch); the suite's `profile` and an unknown type kept; a forged signature, a date 10 minutes ahead, another group's event and a payload over 4,096 bytes not kept; `left`, then a `404` (GR17 runs after GM) |
 | GM | 8 | groups 4, 5, 8.3 | (`--group-code`) the mail: named admin, the suite signs `joined` for a second identity N of its own that can't be called, and N its `profile`; N's request, sealed with HPKE to the server's `encryptionKey`, no name, kept; accepted, the server's answer, signed, sealed to N, opened, with its address and no name; N's `group-pair` with it (signed `200`, no name), the same again (`409`), N's `hello`; a mail with a forged signature and an expired one not kept |
@@ -265,7 +265,7 @@ type is signed as core section 6.3's fifth line.
 
 The suite offers the server one library, "Conformance films", with
 three films on two pages, each with one copy (the two-second clip it
-serves, described as MSFP Media's video section 3 says: `video/mp4`, H.264
+serves, described as OMLP's video section 3 says: `video/mp4`, H.264
 `avc1.42C00C` and AAC `mp4a.40.2`, with a one-sheet `previewLayout`). It
 answers a `play` with `delivery` `file` with the clip as it is, one
 without `delivery`, or with a remux to `video/mp2t`, with complete HLS of
@@ -275,7 +275,7 @@ type with `409` `target-refused` and other deliveries with `409`
 no URL. A `play` whose `replaces` names one of its live playbacks of the
 server ends that one. It
 answers `previews` with a ticket for the clip's one sheet. Its first page is short
-and still has `next`, as MSFP Media's listing section 3.1 allows, to see that the
+and still has `next`, as OMLP's listing section 3.1 allows, to see that the
 server follows it. With `--watch-pause` it plays them; otherwise it
 answers `play` with a playback of that clip all the same.
 
@@ -368,7 +368,7 @@ code, exchanges, rotation, revocation, strict and groups, and MSFP's
 carrier vectors: a scan's answer and a libraries answer's `limits` in
 playback.json, the scan ticket's names and reads in media.json), those
 of `vectors/history/test-draft-strict.json` that core section 17 says
-hold for core 0, and MSFP Media's readers against msfp-media's
+hold for core 0, and OMLP's readers against omlp's
 `vectors/v0/` (base, listing, playing, fetching, video and music: every
 array the suite reads as a caller or a viewer's server, the codecs,
 answers, names, relayed types, previews, queue and lyrics among them,
@@ -376,14 +376,14 @@ refusals of `play` as a caller reads them, base's encodings and JSON;
 the source's decisions of playing.json, requests to reports, are the
 fake's and the live checks'; listing.json's `titleRequests`, the
 source's reading of a `titles` request, is checked against the code the
-fake answers with), as msfp-media's `conformance/selftest.py` checks
+fake answers with), as omlp's `conformance/selftest.py` checks
 them alone. A group event is read as kept only when signed by one of
 its member's keys (its member ID, or one a kept `rotated` moved it to,
 groups 3.2). Then it runs the whole suite, over HTTPS both ways, against an
 in-process fake version 0 server (`msfpconf/fake.py`, built from the
 specification and the vectors, with the self-test as its operator):
-every check must pass. The fake began as msfp-media's fake source
-(`conformance/msfpmedia/fake.py`) and imports from it the rules of the
+every check must pass. The fake began as omlp's fake source
+(`conformance/omlp/fake.py`) and imports from it the rules of the
 language both follow, kept there once; the comment at the top of each
 says where the two differ on purpose (the carrier, the capability list,
 the faults).
@@ -451,8 +451,8 @@ that GR21 doesn't wait.
 
 ## License
 
-The suite's code is under the [MIT license](LICENSE), as is msfp-media's
-`msfpmedia`, which it imports. The Ed25519
+The suite's code is under the [MIT license](LICENSE), as is omlp's
+`omlp`, which it imports. The Ed25519
 reference code it bundles (`msfpconf/ed25519.py`) is the IETF Trust's,
 under the Simplified BSD License, whose notice is at the top of that
 file. The specification is under CC BY 4.0 and the vectors under CC0

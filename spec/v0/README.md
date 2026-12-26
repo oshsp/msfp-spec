@@ -15,14 +15,14 @@ parts at different times, and lets the parts change at different speeds:
 the trust part (keys, signatures, pairing) rarely and carefully, the
 media formats more often.
 
-**MSFP carries MSFP Media version 0.** What a title is, what a copy is,
+**MSFP carries OMLP version 0.** What a title is, what a copy is,
 and how one is listed, asked for, fetched and played is
-[MSFP Media](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md), a language with its own
+[OMLP](https://github.com/oshsp/omlp/blob/main/spec/v0/README.md), a language with its own
 version, split out of MSFP by
-[proposal 19](../../proposals/0019-msfp-media.md). MSFP is one of its
+[proposal 19](../../proposals/0019-omlp.md). MSFP is one of its
 carriers: between paired servers, it decides who sees what, sets the
 limits, signs the calls, and gives the stream root and who may fetch
-under it. Each part that carries MSFP Media says which of its documents
+under it. Each part that carries OMLP says which of its documents
 it carries and what it adds; the part names and `hello` are as they
 were. MSFP adds to the language the purpose `scan` and its ticket kind
 ([playback section 8](playback.md#8-scan-access)), and refuses a
@@ -34,21 +34,21 @@ capability list between servers
 | Document | Version | What it holds |
 |----------|---------|---------------|
 | [core.md](core.md) | core 0 | encodings and canonical forms, HTTPS, keys and fingerprints, the pairing code, signed requests and answers, pairing and its states, pairing through a group, relations, `pair`, `hello`, key rotation and revocation (`rotate`, `revoke`), address changes, versions and parts, the discovery document |
-| [catalog.md](catalog.md) | `catalog` 0 | carries MSFP Media's [listing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md): offers and wants, a library's name and `limits`, what is shared (`local` titles per pairing and per group), how often a peer reads, whole readings forced by sharing changes |
-| [playback.md](playback.md) | `playback` 0 | carries MSFP Media's [playing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md): limits per pairing and per group, what the owning server enforces, limits on downloads, scan access, no capability list between servers |
-| [media.md](media.md) | `media` 0 | carries MSFP Media's [fetching](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md): the stream root and its moves, certificates, who may fetch (never a browser), the ticket endings of the federation, the `scan` ticket kind |
+| [catalog.md](catalog.md) | `catalog` 0 | carries OMLP's [listing](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md): offers and wants, a library's name and `limits`, what is shared (`local` titles per pairing and per group), how often a peer reads, whole readings forced by sharing changes |
+| [playback.md](playback.md) | `playback` 0 | carries OMLP's [playing](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md): limits per pairing and per group, what the owning server enforces, limits on downloads, scan access, no capability list between servers |
+| [media.md](media.md) | `media` 0 | carries OMLP's [fetching](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md): the stream root and its moves, certificates, who may fetch (never a browser), the ticket endings of the federation, the `scan` ticket kind |
 | [groups.md](groups.md) | `groups` 0 | groups of servers: owner, admins and members, the signed list every member keeps, codes for a group, requests and answers encrypted for each member, pairing through a group, offers and limits per group |
-| [video.md](video.md) | `video` 0 | carries MSFP Media's [video](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md): `local` titles off by default, what counts against `streams`, `previews` signed and rate-limited, when sheets may be fetched |
-| [music.md](music.md) | `music` 0 | carries MSFP Media's [music](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md): `audioStreams` and `audioTranscodes`, what a queue counts against, `lyrics` signed and rate-limited, `local` titles off by default |
-| [implementers.md](implementers.md) | not normative | notes for implementers on MSFP's own rules: suggested numbers, limits and retries, certificates and connections, scans, transcode budgets, pairings; the notes on the media language are [MSFP Media's](https://github.com/oshsp/msfp-media/blob/main/spec/v0/notes.md) |
+| [video.md](video.md) | `video` 0 | carries OMLP's [video](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md): `local` titles off by default, what counts against `streams`, `previews` signed and rate-limited, when sheets may be fetched |
+| [music.md](music.md) | `music` 0 | carries OMLP's [music](https://github.com/oshsp/omlp/blob/main/spec/v0/music.md): `audioStreams` and `audioTranscodes`, what a queue counts against, `lyrics` signed and rate-limited, `local` titles off by default |
+| [implementers.md](implementers.md) | not normative | notes for implementers on MSFP's own rules: suggested numbers, limits and retries, certificates and connections, scans, transcode budgets, pairings; the notes on the media language are [OMLP's](https://github.com/oshsp/omlp/blob/main/spec/v0/notes.md) |
 
 The values of the open fields that describe media, and the schemes of
-title keys and of `ids`, are in [MSFP Media's registry](https://github.com/oshsp/msfp-media/blob/main/spec/registry.md);
+title keys and of `ids`, are in [OMLP's registry](https://github.com/oshsp/omlp/blob/main/spec/registry.md);
 [registry.md](../registry.md) here only points to it.
 
 Read the core first. Each part says what it needs from the core, and
-refers to it by section, and what it needs from MSFP Media
-([its README](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md)).
+refers to it by section, and what it needs from OMLP
+([its README](https://github.com/oshsp/omlp/blob/main/spec/v0/README.md)).
 
 ## Glossary
 
@@ -81,32 +81,32 @@ one place, with where each is defined.
 | *Trusted*, *named* | a certificate a public authority vouches for; one the peer named by its pin | [core 3.2](core.md#32-https-certificates) |
 | Part | a separately versioned set of calls and rules: `catalog`, `playback`, `media`, `video`, `music`, `groups` | [core 10](core.md#10-versions-and-parts) |
 | Content part | a part that names one kind of content's titles and says how they play: `video`, `music` | [core 10.1](core.md#101-the-parts) |
-| Open field, token, media type | a field whose values come from a list that grows; its value, `a–z 0–9 . _ -` or an IANA-form media type, kept when unknown | [MSFP Media base 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#3-unknown-values) |
-| Registry | the lists of the open fields that describe media, and the schemes of keys and `ids` | [MSFP Media registry](https://github.com/oshsp/msfp-media/blob/main/spec/registry.md) |
-| Problem document | the JSON body of a refusal (RFC 9457), with `type`, `title`, `status` | [MSFP Media base 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals), [core 8.2](core.md#82-refusals) |
-| Library | a set of titles a server may offer a peer, by an opaque ID | [MSFP Media listing 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#2-libraries), [catalog 2](catalog.md#2-libraries) |
+| Open field, token, media type | a field whose values come from a list that grows; its value, `a–z 0–9 . _ -` or an IANA-form media type, kept when unknown | [OMLP base 3](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#3-unknown-values) |
+| Registry | the lists of the open fields that describe media, and the schemes of keys and `ids` | [OMLP registry](https://github.com/oshsp/omlp/blob/main/spec/registry.md) |
+| Problem document | the JSON body of a refusal (RFC 9457), with `type`, `title`, `status` | [OMLP base 4](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#4-refusals), [core 8.2](core.md#82-refusals) |
+| Library | a set of titles a server may offer a peer, by an opaque ID | [OMLP listing 2](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#2-libraries), [catalog 2](catalog.md#2-libraries) |
 | Offer, want | what one side shares; what the other takes of it | [catalog 1](catalog.md#1-terms) |
-| Title key | the identity of a title: a film, series, season, episode or extra from TMDB's or TheTVDB's IDs; an artist, album or track from MusicBrainz's; or, for titles no public source knows, the owner's own (`local`) | [MSFP Media listing 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#4-title-keys), [video 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#4-title-keys), [music 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md#2-title-keys) |
-| Owning server | the server that holds a copy and streams it: MSFP Media's source | [playback 1](playback.md#1-terms) |
-| Viewer's server | the server whose person watches; the only one the person's browser talks to: MSFP Media's caller | [playback 1](playback.md#1-terms) |
-| Copy, version | one version of a title, one file or several parts, described in the catalog with its length, size, `etag` and tracks; the ID the owning server gives it | [MSFP Media playing 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#1-terms), [video 3.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#32-copies) |
-| Delivery, purpose | what a `play` asks to be served (`file`, `remux`, `transcode`); why it is started (`play`, `download`, and MSFP's `scan`) | [MSFP Media playing 2.7](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#27-delivery), [playback 8](playback.md#8-scan-access) |
-| Playback | one stream the owning server runs for the viewer's server, with an ID and a ticket | [MSFP Media playing 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings) |
-| Ticket | the opaque credential in the media URLs, the only one; MSFP adds the kind `scan` | [MSFP Media fetching 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#4-tickets), [media 4](media.md#4-how-long-a-ticket-works) |
+| Title key | the identity of a title: a film, series, season, episode or extra from TMDB's or TheTVDB's IDs; an artist, album or track from MusicBrainz's; or, for titles no public source knows, the owner's own (`local`) | [OMLP listing 4](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#4-title-keys), [video 4](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md#4-title-keys), [music 2](https://github.com/oshsp/omlp/blob/main/spec/v0/music.md#2-title-keys) |
+| Owning server | the server that holds a copy and streams it: OMLP's source | [playback 1](playback.md#1-terms) |
+| Viewer's server | the server whose person watches; the only one the person's browser talks to: OMLP's caller | [playback 1](playback.md#1-terms) |
+| Copy, version | one version of a title, one file or several parts, described in the catalog with its length, size, `etag` and tracks; the ID the owning server gives it | [OMLP playing 1](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#1-terms), [video 3.2](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md#32-copies) |
+| Delivery, purpose | what a `play` asks to be served (`file`, `remux`, `transcode`); why it is started (`play`, `download`, and MSFP's `scan`) | [OMLP playing 2.7](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#27-delivery), [playback 8](playback.md#8-scan-access) |
+| Playback | one stream the owning server runs for the viewer's server, with an ID and a ticket | [OMLP playing 5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings) |
+| Ticket | the opaque credential in the media URLs, the only one; MSFP adds the kind `scan` | [OMLP fetching 4](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#4-tickets), [media 4](media.md#4-how-long-a-ticket-works) |
 | Stream root | `<address><prefix>/api/v1/stream/`, under which a server's media is | [media 1](media.md#1-the-urls) |
-| Stretch, part | 120 seconds of a subtitle track, fetched on its own | [MSFP Media fetching 3.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#34-subtitles-fonts-sheets-and-images) |
-| Sheet | a JPEG of seek-bar preview tiles; when a peer may fetch them | [MSFP Media video 5.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#55-seek-bar-previews), [video 5.5](video.md#55-seek-bar-previews) |
+| Stretch, part | 120 seconds of a subtitle track, fetched on its own | [OMLP fetching 3.4](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#34-subtitles-fonts-sheets-and-images) |
+| Sheet | a JPEG of seek-bar preview tiles; when a peer may fetch them | [OMLP video 5.5](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md#55-seek-bar-previews), [video 5.5](video.md#55-seek-bar-previews) |
 
 ## Errors
 
 The refusals of the media language, their problem documents and what
 the caller does, are in
-[MSFP Media's base, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals); the statuses
+[OMLP's base, section 4](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#4-refusals); the statuses
 and problem `type`s MSFP adds (`not-supported`, `rate-limited`,
 `stream-limit-reached`, `rotation-refused`, the `409` on `pair`), and
 what a `404` means between servers, are in
 [core section 8.2](core.md#82-refusals). The statuses of media fetches
-are in [MSFP Media's base, section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#5-media-answers), with
+are in [OMLP's base, section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#5-media-answers), with
 MSFP's scan `416` in [core section 8.4](core.md#84-media-answers). Limits and overload, and
 how a caller retries, are in
 [core section 8.3](core.md#83-limits-and-overload).
@@ -175,9 +175,9 @@ proves nothing, and is off by default
   one for as long as it has a peer that needs it.
 - Corrections that change nothing an honest sender writes may be made to
   an existing version as errata, listed in that version's changes.
-- **MSFP Media has its own version**, under the same rules
-  ([its README](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md#versioning)). Version 0 of each part that
-  carries it carries MSFP Media version 0
+- **OMLP has its own version**, under the same rules
+  ([its README](https://github.com/oshsp/omlp/blob/main/spec/v0/README.md#versioning)). Version 0 of each part that
+  carries it carries OMLP version 0
   ([core section 10.1](core.md#101-the-parts)); unknown members and
   values it adds are handled by its one rule for unknown values.
 
@@ -198,10 +198,13 @@ This version was first numbered 1, and became version 0 on 2026-11-20
 stable.
 
 Its media language was split out into
-[MSFP Media](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md) on 2026-11-26
-([proposal 19](../../proposals/0019-msfp-media.md)): the rules of titles,
+[OMLP](https://github.com/oshsp/omlp/blob/main/spec/v0/README.md) on 2026-11-26
+([proposal 19](../../proposals/0019-omlp.md)): the rules of titles,
 copies, listing, playing and fetching, the registry and the notes on
-them moved there, and the parts of this version carry it.
+them moved there, and the parts of this version carry it. It was named
+MSFP Media until 2026-12-26, when it was renamed OMLP, the Open Media
+Library Protocol; the discovery document's `msfpMedia` (core section
+10.1) became `omlp` with it.
 
 ### What this version changes from the test draft
 
@@ -278,16 +281,16 @@ that can't be called (`uncallableAddresses` in `strict.json`), the
 discovery document's `base` (`bases`), what a receiver keeps of a
 `hello`'s versions (`helloVersions`), the destinations a server refuses
 to connect to (`destinations` in `strict.json`), what MSFP decides of
-MSFP Media's playing and fetching as it carries them: the purpose scan,
+OMLP's playing and fetching as it carries them: the purpose scan,
 the refusal of a capability list, a scan answer's `scanBytes`, a scan
 ticket's names and reads, and what a caller keeps of `limits`
 (`playback.json` and `media.json`, playback sections 2, 5 and 8, media
 section 4.2), and a group's events and the state they give, overflow
 proofs, a checkpoint, retirement lines and proofs against the owner, a
 code with a group, `group-join`'s proof and a sealed request mail
-(`groups.json`, groups sections 2, 3, 5 and 8.4). MSFP Media's own cases, which hold
+(`groups.json`, groups sections 2, 3, 5 and 8.4). OMLP's own cases, which hold
 under any carrier, are in
-[its vectors](https://github.com/oshsp/msfp-media/tree/main/vectors).
+[its vectors](https://github.com/oshsp/omlp/tree/main/vectors).
 They come from the
 generator in [tools/vectors/](../../tools/vectors/), not from an
 implementation.

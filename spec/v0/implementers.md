@@ -12,8 +12,8 @@ the parts. It was made by
 The notes on the media language (library types, identifiers, language
 codes, decoding safely, facts from a media server, choosing copies and
 tracks, video, playback, media and music) moved with
-[proposal 19](../../proposals/0019-msfp-media.md) to
-[MSFP Media's notes for implementers](https://github.com/oshsp/msfp-media/blob/main/spec/v0/notes.md).
+[proposal 19](../../proposals/0019-omlp.md) to
+[OMLP's notes for implementers](https://github.com/oshsp/omlp/blob/main/spec/v0/notes.md).
 
 What Overfin does is said of its version at the time of writing; its
 code is the reference for what it does now.
@@ -43,8 +43,8 @@ own to fit its machine:
 | Requests at once (item 3) | 8 per peer and 64 in all, each with a queue twice as long, waited in for 5 seconds at most |
 | `play` per peer (item 4) | 30 a minute, in bursts of up to 20 |
 | Playbacks per pairing | 2 streams, 1 of them transcoded ([playback section 6](playback.md#6-what-the-owning-server-enforces)) |
-| Subtitle and playlist reads at once, on the viewer's server | 4 ([MSFP Media's fetching, section 2.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#24-bounds)) |
-| Preview sheet reads at once, on the viewer's server | 4 ([MSFP Media's fetching, section 2.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#24-bounds)) |
+| Subtitle and playlist reads at once, on the viewer's server | 4 ([OMLP's fetching, section 2.4](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#24-bounds)) |
+| Preview sheet reads at once, on the viewer's server | 4 ([OMLP's fetching, section 2.4](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#24-bounds)) |
 
 ### Overfin's limits and retries
 
@@ -108,7 +108,7 @@ As the viewer's server, Overfin answers a peer's `404` to a media fetch
 viewer, for every kind of fetch, and doesn't end the playback itself:
 the player stops on its own, and the playback ends by `stop` or, on both
 sides, by expiry
-([MSFP Media's playing, section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)).
+([OMLP's playing, section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)).
 
 Overfin logs none of the secrets of
 [core section 14.1](core.md#141-logging). A failed media fetch has the
@@ -141,7 +141,7 @@ serves it there when the media server serves nothing at the root.
 
 Notes for [playback](playback.md), not normative. The notes on choosing
 a delivery and on Overfin's requests are
-[MSFP Media's](https://github.com/oshsp/msfp-media/blob/main/spec/v0/notes.md#playback).
+[OMLP's](https://github.com/oshsp/omlp/blob/main/spec/v0/notes.md#playback).
 
 **Transcode budgets.** Jellyfin starts as many transcodes as it is
 asked: an owning server on it makes a budget of its own, an operator

@@ -1,11 +1,11 @@
 package main
 
-// The media rules of MSFP Media's fetching, as MSFP's media part carries
+// The media rules of OMLP's fetching, as MSFP's media part carries
 // them: the names an owning server serves, HLS playlists, the relayed
-// media type, ranges and the file's answers (MSFP Media fetching sections
+// media type, ranges and the file's answers (OMLP fetching sections
 // 1, 2.1, 3, 3.1 and 3.2), the scan cap of the scan answer's scanBytes
 // (MSFP media section 4.2),
-// WebVTT, ASS, PGS and fonts (MSFP Media video sections 6.3 to 6.6), and
+// WebVTT, ASS, PGS and fonts (OMLP video sections 6.3 to 6.6), and
 // the destinations of spec/v0/core.md section 3.3. Written from the
 // specification's text, to check vectors/v0/media.json and the
 // destinations of vectors/v0/strict.json.
@@ -104,10 +104,10 @@ func scanAnswer(scanCap, sent int64, rng string, size int64) (int, string) {
 
 // --- The relayed media type (fetching section 3) ---
 
-// --- WebVTT (MSFP Media video section 6.3) ---
+// --- WebVTT (OMLP video section 6.3) ---
 
-// --- ASS (MSFP Media video section 6.4) ---
+// --- ASS (OMLP video section 6.4) ---
 
-// --- PGS (MSFP Media video section 6.5) ---
+// --- PGS (OMLP video section 6.5) ---
 
-// --- Fonts (MSFP Media video section 6.6) ---
+// --- Fonts (OMLP video section 6.6) ---

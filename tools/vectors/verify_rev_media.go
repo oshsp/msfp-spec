@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// verifyRevMedia checks the media vectors (what MSFP adds to MSFP Media's
+// verifyRevMedia checks the media vectors (what MSFP adds to OMLP's
 // fetching as it carries it: the scan ticket), read back from the file:
 // each value on its own.
 func verifyRevMedia(read func(string) []byte) []error {

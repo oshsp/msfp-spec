@@ -11,24 +11,24 @@ import (
 	"strings"
 )
 
-// mediaRepo is a checkout of msfp-media (-media).
+// mediaRepo is a checkout of omlp (-media).
 var mediaRepo string
 
-// mediaVectors is where MSFP's text finds MSFP Media's vector files.
-const mediaVectors = "https://github.com/oshsp/msfp-media/blob/main/vectors/"
+// mediaVectors is where MSFP's text finds OMLP's vector files.
+const mediaVectors = "https://github.com/oshsp/omlp/blob/main/vectors/"
 
 // vectorLink is a link of the text to a vector file, MSFP's
-// ([..](../../vectors/v0/<file>.json)) or MSFP Media's
-// ([..](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/<file>.json)).
+// ([..](../../vectors/v0/<file>.json)) or OMLP's
+// ([..](https://github.com/oshsp/omlp/blob/main/vectors/v0/<file>.json)).
 var vectorLink = regexp.MustCompile(`\]\(((?:\.\./)*vectors/|` + regexp.QuoteMeta(mediaVectors) + `)((?:v0|history)/[a-z-]+\.json)\)`)
 
 // caseFiles are the files whose groups the text must each name: the ones
-// that hold MSFP's carrier vectors of MSFP Media and the strict rules.
+// that hold MSFP's carrier vectors of OMLP and the strict rules.
 var caseFiles = []string{"v0/strict.json", "v0/playback.json", "v0/media.json"}
 
 // verifyLinks checks the text against the files: every link to one of
 // MSFP's vector files resolves from the document that holds it, every
-// link to one of MSFP Media's names a file of a checkout of msfp-media;
+// link to one of OMLP's names a file of a checkout of omlp;
 // the groups a paragraph names before such a link (`a` and `b` in
 // [vectors/v0/x.json]) are groups of that file; and every group of
 // caseFiles is named so at least once.
@@ -94,9 +94,9 @@ func verifyLinks(read func(string) []byte, dir string) []error {
 				var g map[string]bool
 				where := file
 				if base == mediaVectors {
-					where = "MSFP Media's " + file
+					where = "OMLP's " + file
 					if g = mediaFile(file); g == nil {
-						bad("%s: links to MSFP Media's %s, not in %s (-media)", rel, file, mediaRepo)
+						bad("%s: links to OMLP's %s, not in %s (-media)", rel, file, mediaRepo)
 					}
 				} else {
 					if got := path.Join(path.Dir(rel), base+file); got != path.Join("vectors", file) {

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"msfp-media/tools/vectors/rules"
+	"omlp/tools/vectors/rules"
 )
 
 type playbackKeptLimits struct {
@@ -70,7 +70,7 @@ func playbackKeepLimits(raw []byte) ([]byte, error) {
 	return playbackEncode(k), nil
 }
 
-// MSFP's playback part (spec/v0/playback.md) on top of MSFP Media's
+// MSFP's playback part (spec/v0/playback.md) on top of OMLP's
 // playing (the rules package): the purpose scan, the refusal of a
 // capability list, the refusal over a pairing's limits, and the context of
 // playback.json, with scanBytes.
@@ -121,7 +121,7 @@ func msfpCarrier(scanBytes int64) *rules.Carrier {
 	}
 }
 
-// msfpContext is MSFP Media's context as playback.json gives it: the
+// msfpContext is OMLP's context as playback.json gives it: the
 // pool's scan cap stated as scanBytes, and no limitRefusal (MSFP's is
 // msfpLimitRefusal).
 type msfpContext struct {
@@ -180,7 +180,7 @@ func (c *msfpContext) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// playbackContextOf is MSFP Media's context of the cases, as MSFP carries
+// playbackContextOf is OMLP's context of the cases, as MSFP carries
 // them: the pool's scan cap 32 MiB.
 func playbackContextOf() msfpContext {
 	c := rules.ContextOf()
@@ -205,7 +205,7 @@ func pbUse(f func(*playbackUse)) *playbackUse {
 	return &u
 }
 
-// pbIn is a case before its outcome is worked out, as MSFP Media's
+// pbIn is a case before its outcome is worked out, as OMLP's
 // (rules.In) with a scan's cap.
 type pbIn struct {
 	name, text string
@@ -218,7 +218,7 @@ type pbIn struct {
 	call       string
 }
 
-// pbJudge works out each case's outcome with MSFP Media's rules, MSFP
+// pbJudge works out each case's outcome with OMLP's rules, MSFP
 // carrying them.
 func pbJudge(ctx msfpContext, in []pbIn) []playbackCase {
 	var out []playbackCase
@@ -248,7 +248,7 @@ func pbRun(ctx msfpContext, c playbackCase) ([]byte, error) {
 	return rules.Run(rc, rules.Case{Name: c.Name, Call: c.Call, Limits: c.Limits, InUse: c.InUse, Ranges: c.Ranges, Progress: c.Progress, Playback: c.Playback, Text: c.Text})
 }
 
-// mediaServes is MSFP Media's rule of the names a ticket opens (fetching
+// mediaServes is OMLP's rule of the names a ticket opens (fetching
 // section 1), with MSFP's scan ticket, which opens file only (media
 // section 4.2).
 func mediaServes(t mediaTicket, name string) error {

@@ -16,8 +16,8 @@ import time
 import urllib.parse
 
 from . import ed25519
-# The encodings and JSON of MSFP Media's base (core 2.2, 2.3 name them).
-from msfpmedia.base import (MAX_INT, WHITE_SPACE, NegativeZero, NonInteger, NotIJSON, b64u, check_media_name,  # noqa: F401
+# The encodings and JSON of OMLP's base (core 2.2, 2.3 name them).
+from omlp.base import (MAX_INT, WHITE_SPACE, NegativeZero, NonInteger, NotIJSON, b64u, check_media_name,  # noqa: F401
                             clean_name, decimal, dumps, has_null, is_int, parse_ijson, unb64u)
 
 VERSION = 0  # the core and every part this suite speaks (core 10)
@@ -611,7 +611,7 @@ class Client:
         return self.raw(path, body, self.headers(path, body, key=key, **kw), keys=keys)
 
     def get(self, url, headers=(), method="GET", limit=80 * 1024 * 1024):
-        """A media fetch (MSFP Media fetching 2): a plain GET, unsigned, needing a trusted
+        """A media fetch (OMLP fetching 2): a plain GET, unsigned, needing a trusted
         or named certificate. Returns (status, headers, body)."""
         u = urllib.parse.urlsplit(url)
         if "%s://%s" % (u.scheme, u.netloc) != self.address:
@@ -633,7 +633,7 @@ class Client:
     def get_timed(self, url, headers=(), seconds=12.0, limit=80 * 1024 * 1024):
         """A media fetch read for at most `seconds`: (status, headers,
         [(time since the request, bytes read so far), ...]), the body
-        dropped; for measuring a paced download (MSFP Media playing 6)."""
+        dropped; for measuring a paced download (OMLP playing 6)."""
         u = urllib.parse.urlsplit(url)
         if "%s://%s" % (u.scheme, u.netloc) != self.address:
             raise ValueError("%s isn't under the server's address %s" % (url, self.address))

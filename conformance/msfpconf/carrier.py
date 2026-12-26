@@ -1,7 +1,7 @@
-"""MSFP as MSFP Media's carrier: what MSFP decides of MSFP Media as it
+"""MSFP as OMLP's carrier: what MSFP decides of OMLP as it
 carries it between servers (playback 2, 5, 6, 8; media 2, 4.2), and the
-carrier MSFP Media's checks (msfpmedia.checks) run through, built on the
-suite's signed calls (msfpmedia/carrier.py is the contract).
+carrier OMLP's checks (omlp.checks) run through, built on the
+suite's signed calls (omlp/carrier.py is the contract).
 
 MSFP's own rules here: the limits of a libraries answer (playback 5), the
 purpose scan, its ticket and scanBytes (playback 8, media 4.2), the
@@ -14,11 +14,11 @@ import json
 import os
 import time
 
-from msfpmedia.base import dumps, is_int
-from msfpmedia.carrier import Carrier
-from msfpmedia.copies import dumps as text_of, int_in, loads
-from msfpmedia.media import Refused, check_range, serves
-from msfpmedia.playback import playback_vectors_ok
+from omlp.base import dumps, is_int
+from omlp.carrier import Carrier
+from omlp.copies import dumps as text_of, int_in, loads
+from omlp.media import Refused, check_range, serves
+from omlp.playback import playback_vectors_ok
 
 from .wire import FED, STREAM
 
@@ -109,16 +109,16 @@ def keep_limits(o):
     return out
 
 
-# ---- the carrier MSFP Media's checks run through --------------------------------------------
+# ---- the carrier OMLP's checks run through --------------------------------------------
 
 class MsfpCarrier(Carrier):
-    """MSFP Media's checks through the suite's signed calls: the suite
+    """OMLP's checks through the suite's signed calls: the suite
     (checks.Suite) is a paired peer of the server; every call is signed,
     every answer must be signed by the server (core 6.6)."""
 
     limit_refusal = (409, "stream-limit-reached")      # playback 6
     carried_word = "signed"                             # core 6.6: every answer signed by the server
-    # MSFP's words in MSFP Media's checks' texts (msfpmedia.carrier.MSFP_WORDS): a pairing's limits, a peer, the
+    # MSFP's words in OMLP's checks' texts (omlp.carrier.MSFP_WORDS): a pairing's limits, a peer, the
     # viewer's and owning servers, a browser's headers refused on a fetch (playback 6, media 2).
     limits_word, limits_holder, peer_word = "the pairing's", "a pairing", "this peer"
     caller_word, source_word, refused_headers_word = "viewer's server", "owning server", "browser headers"
@@ -133,7 +133,7 @@ class MsfpCarrier(Carrier):
 
     @property
     def root(self):
-        """The server's stream root (MSFP Media fetching 1)."""
+        """The server's stream root (OMLP fetching 1)."""
         c = self.s.client
         return self.s.target + c.base[:-len(FED)] + STREAM
 
@@ -181,7 +181,7 @@ class MsfpCarrier(Carrier):
             return []
         sb = j.get("scanBytes")
         if not (is_int(sb) and 4194304 <= sb <= 1073741824):
-            return ["scanBytes %s: a scan's answer must state it, 4,194,304 to 1,073,741,824 (MSFP Media playing 2.3; "
+            return ["scanBytes %s: a scan's answer must state it, 4,194,304 to 1,073,741,824 (OMLP playing 2.3; "
                     "playback 8; a caller counts on 4 MiB)" % (dumps(sb).decode() if "scanBytes" in j else "missing")]
         return []
 

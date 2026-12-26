@@ -1,8 +1,8 @@
 # MSFP registry
 
-The registry moved to MSFP Media with
-[proposal 19](../proposals/0019-msfp-media.md):
-[MSFP Media's registry](https://github.com/oshsp/msfp-media/blob/main/spec/registry.md)
+The registry moved to OMLP with
+[proposal 19](../proposals/0019-omlp.md):
+[OMLP's registry](https://github.com/oshsp/omlp/blob/main/spec/registry.md)
 lists the values of the open fields that describe media (codecs,
 subtitle formats, container media types, `hdr`, `edition`,
 `extraType`, segment kinds, roles, `objects`, `threeD`, music types)

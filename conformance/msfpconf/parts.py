@@ -1,15 +1,15 @@
-"""MSFP's checks of the parts that carry MSFP Media (spec/v0/catalog.md,
+"""MSFP's checks of the parts that carry OMLP (spec/v0/catalog.md,
 playback.md, media.md): a libraries answer's limits (playback 5), the
 owner's switch of local titles (catalog 5), a race for the last stream
 (playback 6.2) and the purpose scan (playback 8, media 4.2). MSFP
-Media's checks are msfp-media's (msfpmedia.checks); the carrier
+Media's checks are omlp's (omlp.checks); the carrier
 (carrier.py) runs these in their place among them."""
 
 import concurrent.futures
 
-from msfpmedia.base import dumps, is_int
-from msfpmedia.checks import MediaChecks
-from msfpmedia.report import PASS
+from omlp.base import dumps, is_int
+from omlp.checks import MediaChecks
+from omlp.report import PASS
 
 from .carrier import NO_LIMITS, READ_AT_MOST, SCAN_FLOOR, keep_limits, scan_answer
 
@@ -39,7 +39,7 @@ class PartChecks(MediaChecks):
             lim = self.limits
             if "playback" not in self.parts_on():
                 if lim is not None:
-                    raise Fail("limits sent while playback is off (MSFP Media listing 2: only when it is on)")
+                    raise Fail("limits sent while playback is off (OMLP listing 2: only when it is on)")
                 return "playback off, no limits"
             if lim is None:
                 return (PASS, "no limits (a server that doesn't enforce limits sends none, playback 5)")
@@ -110,7 +110,7 @@ class PartChecks(MediaChecks):
                 raise Fail("\n".join(bad))
             return "%d local title(s) left the list when sharing them stopped, and came back, each time with a whole " \
                    "reading" % len(locals_)
-        self.check("T12", "catalog 5; MSFP Media video 4.5", "local titles follow the owner's switch, which forces a whole reading",
+        self.check("T12", "catalog 5; OMLP video 4.5", "local titles follow the owner's switch, which forces a whole reading",
                    run, operator=True)
 
     # ---- the last stream (playback 6.2) -----------------------------------------------------
@@ -181,7 +181,7 @@ class PartChecks(MediaChecks):
             finally:
                 for j in extra:
                     self.stop(j)
-        self.check("PB21", "playback 8, 5, 2; MSFP Media playing 2.2", "scans: 409 stream-limit-reached when off; else 200 the file, "
+        self.check("PB21", "playback 8, 5, 2; OMLP playing 2.2", "scans: 409 stream-limit-reached when off; else 200 the file, "
                    "scanBytes in the answer, using no stream", limits)
 
         def cap():
@@ -229,16 +229,16 @@ class PartChecks(MediaChecks):
             for name in ("master.m3u8", "subtitles/s0/0", "trickplay/0", "fonts/0"):
                 s, _, _ = c.get(base + name)
                 if s != 404:
-                    bad.append("%s under the scan ticket: %d, not 404 (MSFP Media fetching 4.2: file only)" % (name, s))
+                    bad.append("%s under the scan ticket: %d, not 404 (OMLP fetching 4.2: file only)" % (name, s))
             bad += self.head_405([j["url"]])
             a = c.call("progress", {"id": j["id"]})
             self.answers.append(a)
             if a.status != 200 or not a.signed:
-                bad.append("progress of a scan: %s, not a signed 200 (MSFP Media playing 3)" % a.short())
+                bad.append("progress of a scan: %s, not a signed 200 (OMLP playing 3)" % a.short())
             self.signed(c.call("stop", {"id": j["id"]}), 200)
             if bad:
                 raise Fail("\n".join(bad))
             return "the scan ticket opens the file only; HEAD 405; progress 200; stop 200"
-        self.check("PB23", "media 4; MSFP Media fetching 4.2, 2.2; playback 3, 8", "a scan's ticket opens the file only; progress answered 200",
+        self.check("PB23", "media 4; OMLP fetching 4.2, 2.2; playback 3, 8", "a scan's ticket opens the file only; progress answered 200",
                    ticket)
         self.stop(st.get("pb"))

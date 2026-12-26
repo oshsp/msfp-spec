@@ -6,8 +6,8 @@
    carrier vectors, playback.json and media.json), the cases of
    vectors/history/test-draft-strict.json that core 0 section 17 says
    hold for core 0 (keys, signatures, base64url, dates, integers, JSON),
-   and MSFP Media's readers against msfp-media's vectors, as
-   msfp-media's conformance/selftest.py checks them (with listing.json's
+   and OMLP's readers against omlp's vectors, as
+   omlp's conformance/selftest.py checks them (with listing.json's
    titleRequests, the source's reading of a titles request that the
    fake answers with).
 2. The whole suite against an in-process fake version 0 server
@@ -28,8 +28,8 @@
 --faults runs only the faults named (after the clean run), grouped as
 the whole fault pass groups them: to run one fault alone, name it alone.
 
---quick skips part 3. --media names msfp-media's checkout (default:
-../msfp-media, beside this repository). Exit 0 when every part passes."""
+--quick skips part 3. --media names omlp's checkout (default:
+../omlp, beside this repository). Exit 0 when every part passes."""
 
 import io
 import json
@@ -42,7 +42,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 if "--media" in sys.argv[:-1]:
-    os.environ["MSFP_MEDIA"] = sys.argv[sys.argv.index("--media") + 1]
+    os.environ["OMLP"] = sys.argv[sys.argv.index("--media") + 1]
 
 from msfpconf import ed25519  # noqa: E402
 from msfpconf.carrier import carrier_vectors_ok  # noqa: E402
@@ -50,7 +50,7 @@ from msfpconf.wire import (Answer, Key, NotIJSON, answer_message, b64u, check_ad
                            check_destination, check_uncallable_address, commitment, decimal,
                            fingerprint, is_int, make_rotation, parse_code, parse_ijson, proof, read_revocation,
                            parse_code_group, read_rotation, request_message, unb64u)
-from msfpmedia.vectorcheck import vectors_ok as media_vectors_ok  # noqa: E402
+from omlp.vectorcheck import vectors_ok as media_vectors_ok  # noqa: E402
 
 VEC = os.path.join(HERE, "..", "vectors")
 
@@ -60,17 +60,17 @@ VEC = os.path.join(HERE, "..", "vectors")
 FAULTS = {
     "nonce": ["N1", "N2"],          # replays accepted (core 6.5)
     "null": ["J1"],                 # null members in hello accepted (core 2.3)
-    "since": ["T4"],                # changes for a since above seq (MSFP Media listing 3.2)
-    "with": ["T1"],                 # an episode's with naming another series (MSFP Media video 4.2)
+    "since": ["T4"],                # changes for a since above seq (OMLP listing 3.2)
+    "with": ["T1"],                 # an episode's with naming another series (OMLP video 4.2)
     "limits": ["PB10"],             # no stream limit (playback 6)
-    "progress": ["PB5"],            # progress of a playback that isn't live answered 200 (MSFP Media playing 5)
-    "query": ["M4"],                # media served with a query string (MSFP Media fetching 2)
-    "range": ["F2"],                # several ranges served as the first (MSFP Media fetching 2.1)
-    "vtt": ["M6"],                  # a WebVTT part served as it is, not rebuilt (MSFP Media video 6.3)
+    "progress": ["PB5"],            # progress of a playback that isn't live answered 200 (OMLP playing 5)
+    "query": ["M4"],                # media served with a query string (OMLP fetching 2)
+    "range": ["F2"],                # several ranges served as the first (OMLP fetching 2.1)
+    "vtt": ["M6"],                  # a WebVTT part served as it is, not rebuilt (OMLP video 6.3)
     "loopback": ["X1"],             # connects to a loopback address for a peer (core 3.3)
     "oldkey": ["O2"],               # still signs with the old key after the peer answered rotated (core 12.4)
-    "quietpause": ["VW2", "VW3"],   # no progress while its viewer pauses (MSFP Media playing 3, 5; expiry 20 s in that run)
-    "badstop": ["VW1"],             # a stop with a negative position (MSFP Media playing 4)
+    "quietpause": ["VW2", "VW3"],   # no progress while its viewer pauses (OMLP playing 3, 5; expiry 20 s in that run)
+    "badstop": ["VW1"],             # a stop with a negative position (OMLP playing 4)
     "groupforged": ["GR13"],        # a group event whose signature doesn't verify kept (groups 3.2)
     "mailforged": ["GM3"],          # a mail whose signature doesn't verify kept (groups 5)
     "checkpointhave": ["GR18"],     # group-sync honours have for a caller on another checkpoint (groups 3.7, 8.1)
@@ -81,45 +81,45 @@ FAULTS = {
     "proofpush400": ["GR23"],       # a group-push naming proofs refused as invalid (groups 8.2, 8.5)
     "proofnofetch": ["GR23"],       # a proof named in group-push never fetched with group-proof (groups 6, 8.5)
     "proofkept": ["GR23"],          # a proof about a member's checkpoint kept, and named in group-sync (groups 3.7)
-    "summary": ["T1"],              # a film with the title summary video 0 removed (MSFP Media video 3.2)
-    "etag": ["PB18"],               # a download's answer whose etag isn't the catalog's (MSFP Media playing 2.3)
-    "head": ["M4", "F4"],           # HEAD on media answered 404, not 405 (MSFP Media fetching 2.2)
-    "growing": ["M2"],              # a media playlist without EXT-X-ENDLIST (MSFP Media fetching 3.1)
+    "summary": ["T1"],              # a film with the title summary video 0 removed (OMLP video 3.2)
+    "etag": ["PB18"],               # a download's answer whose etag isn't the catalog's (OMLP playing 2.3)
+    "head": ["M4", "F4"],           # HEAD on media answered 404, not 405 (OMLP fetching 2.2)
+    "growing": ["M2"],              # a media playlist without EXT-X-ENDLIST (OMLP fetching 3.1)
     "scancap": ["PB22"],            # a scan's reads past the answer's scanBytes served (media 4.2)
     "scanfloor": ["PB22"],          # scans cut at the 4 MiB floor, not at the scanBytes their answer states (playback 8)
-    "tokens": ["PB24"],             # an unknown delivery token refused with 400, not 409 (MSFP Media base 3)
-    "remux": ["PB24"],              # a remux to video/matroska served, not refused (MSFP Media playing 2.7: mp2t or mp4)
-    "rangetoken": ["PB24"],         # an unknown range token refused with 400, not 409 (MSFP Media playing 2.7)
-    "baseline": ["PB4"],            # the file served without delivery (MSFP Media playing 2.7: the baseline is HLS)
-    "baselinecopy": ["PB4"],        # without delivery, a copy outside the baseline left unchanged (MSFP Media playing 2.7)
-    "baselinecap": ["PB4"],         # without delivery, a copy above the cap left unchanged (MSFP Media playing 2.7)
-    "baselinemp4": ["M2"],          # the baseline served in mp4 segments (MSFP Media playing 2.7: MPEG-TS)
-    "renditions": ["PB17"],         # audioRenditions true in the answer, none in the playlist (MSFP Media playing 2.3)
-    "container": ["T1"],            # a copy with container matroska, no mediaType (MSFP Media video 3.2: skipped by a caller)
-    "nocodecs": ["T1"],             # an H.264 stream without codecs (MSFP Media video 3.5: required for the six)
-    "urls": ["PB3"],                # a URL in play's answer (MSFP Media playing 2.3: answers carry no URLs)
-    "pastcount": ["M10"],           # fonts/<fontCount> served (MSFP Media video 6.1: 404 past a count)
-    "burncopy": ["PB8"],            # burnSubtitle with video copy served, not refused (MSFP Media playing 2.7)
+    "tokens": ["PB24"],             # an unknown delivery token refused with 400, not 409 (OMLP base 3)
+    "remux": ["PB24"],              # a remux to video/matroska served, not refused (OMLP playing 2.7: mp2t or mp4)
+    "rangetoken": ["PB24"],         # an unknown range token refused with 400, not 409 (OMLP playing 2.7)
+    "baseline": ["PB4"],            # the file served without delivery (OMLP playing 2.7: the baseline is HLS)
+    "baselinecopy": ["PB4"],        # without delivery, a copy outside the baseline left unchanged (OMLP playing 2.7)
+    "baselinecap": ["PB4"],         # without delivery, a copy above the cap left unchanged (OMLP playing 2.7)
+    "baselinemp4": ["M2"],          # the baseline served in mp4 segments (OMLP playing 2.7: MPEG-TS)
+    "renditions": ["PB17"],         # audioRenditions true in the answer, none in the playlist (OMLP playing 2.3)
+    "container": ["T1"],            # a copy with container matroska, no mediaType (OMLP video 3.2: skipped by a caller)
+    "nocodecs": ["T1"],             # an H.264 stream without codecs (OMLP video 3.5: required for the six)
+    "urls": ["PB3"],                # a URL in play's answer (OMLP playing 2.3: answers carry no URLs)
+    "pastcount": ["M10"],           # fonts/<fontCount> served (OMLP video 6.1: 404 past a count)
+    "burncopy": ["PB8"],            # burnSubtitle with video copy served, not refused (OMLP playing 2.7)
     "prefetch": ["Q4"],             # as a viewer, every copy's previews fetched while reading a catalog (video 5.5)
     "groupname": ["GM5", "GM6"],    # a name in the mail and in group-pair's answer (groups 5, 8.3)
-    "targettype": ["PB24", "PB8"],  # a target it doesn't make refused with delivery-refused, not target-refused (MSFP Media playing 2.2 step 7)
+    "targettype": ["PB24", "PB8"],  # a target it doesn't make refused with delivery-refused, not target-refused (OMLP playing 2.2 step 7)
     "capsignored": ["PB1"],         # a capability list ignored, not refused with 400 (playback 2)
-    "pausedtype": ["PB5"],          # a paused that isn't a boolean accepted (MSFP Media playing 3)
-    "replaces": ["PB26"],           # replaces ignored: the old playback stays, both counted (MSFP Media playing 2.3; playback 6)
-    "progressrange": ["PB25"],      # progressSeconds 30 in play's answer (MSFP Media playing 2.3: 45 to 120)
-    "nogone": ["PB27"],             # a title no longer held answered not-found, not gone (MSFP Media playing 2.2 step 3)
-    "nogoneimage": ["I4"],          # image of a local title no longer held answered not-found, not gone (MSFP Media base 4)
-    "nogonepreviews": ["PV4"],      # previews of a title no longer held answered not-found, not gone (MSFP Media base 4)
-    "nogonelyrics": ["MU5"],        # lyrics of a track no longer held answered not-found, not gone (MSFP Media base 4)
-    "nolibraries": ["T13"],         # titles without libraries refused (MSFP Media listing 3: absent, every library)
-    "kind": ["T14"],                # kind ignored (MSFP Media listing 3.6)
-    "under": ["T15"],               # under ignored (MSFP Media listing 3.6)
-    "busystreams": ["PB10"],        # past the streams, 503 server-busy, not the stream limit (MSFP Media playing 2.2 step 5)
-    "remuxts": ["PB14"],            # a remux to mp4 served in MPEG-TS segments (MSFP Media playing 2.2 step 7)
-    "tsbytes": ["M3"],              # the baseline's .ts segments aren't MPEG-TS (MSFP Media playing 2.7)
-    "noqueue": ["MU2"],             # a play's queue ignored, though its tracks play (MSFP Media music 5.2)
-    "stopticket": ["PB6"],          # the ticket still works after stop (MSFP Media fetching 4.2)
-    "partsfile": ["PB13"],          # the file of a copy of several parts served (MSFP Media playing 2.7)
+    "pausedtype": ["PB5"],          # a paused that isn't a boolean accepted (OMLP playing 3)
+    "replaces": ["PB26"],           # replaces ignored: the old playback stays, both counted (OMLP playing 2.3; playback 6)
+    "progressrange": ["PB25"],      # progressSeconds 30 in play's answer (OMLP playing 2.3: 45 to 120)
+    "nogone": ["PB27"],             # a title no longer held answered not-found, not gone (OMLP playing 2.2 step 3)
+    "nogoneimage": ["I4"],          # image of a local title no longer held answered not-found, not gone (OMLP base 4)
+    "nogonepreviews": ["PV4"],      # previews of a title no longer held answered not-found, not gone (OMLP base 4)
+    "nogonelyrics": ["MU5"],        # lyrics of a track no longer held answered not-found, not gone (OMLP base 4)
+    "nolibraries": ["T13"],         # titles without libraries refused (OMLP listing 3: absent, every library)
+    "kind": ["T14"],                # kind ignored (OMLP listing 3.6)
+    "under": ["T15"],               # under ignored (OMLP listing 3.6)
+    "busystreams": ["PB10"],        # past the streams, 503 server-busy, not the stream limit (OMLP playing 2.2 step 5)
+    "remuxts": ["PB14"],            # a remux to mp4 served in MPEG-TS segments (OMLP playing 2.2 step 7)
+    "tsbytes": ["M3"],              # the baseline's .ts segments aren't MPEG-TS (OMLP playing 2.7)
+    "noqueue": ["MU2"],             # a play's queue ignored, though its tracks play (OMLP music 5.2)
+    "stopticket": ["PB6"],          # the ticket still works after stop (OMLP fetching 4.2)
+    "partsfile": ["PB13"],          # the file of a copy of several parts served (OMLP playing 2.7)
     "olddate": ["G1"],              # dates outside the 5 minutes accepted (core 6.4)
     "nonce500": ["G1"],             # a nonce that isn't base64url of 16 bytes answered 500, not the unsigned 404 (core 6.4)
     "dupheader": ["G2"],            # a signature header sent twice accepted (core 2.4)
@@ -132,7 +132,7 @@ FAULTS = {
 # nopaused leaves it out of, and quietpause sends none.
 ALONE = {
     "forcepaired": ["W2", "W3"],    # a peer's hello paired moves a pairing still waiting for the operator to paired (core 7.1)
-    "flippaused": ["VW5"],          # as a viewer, paused flipped every 10 s, the viewer doing nothing (MSFP Media playing 3)
+    "flippaused": ["VW5"],          # as a viewer, paused flipped every 10 s, the viewer doing nothing (OMLP playing 3)
 }
 # Faults in a pass of their own: in the choice of copy and audio (MSFP
 # Media playing 2.6), since playing another copy than the one the checks
@@ -140,10 +140,10 @@ ALONE = {
 # tracks and fonts; and in the viewer's reports, which quietpause would
 # hide.
 CHOICE = {
-    "chatty": ["VW5"],              # as a viewer, progress every 10 s while paused (MSFP Media playing 3: not more often than 45 s)
-    "nopaused": ["VW3"],            # as a viewer, the pause reported without paused true (MSFP Media playing 3)
-    "lastcopy": ["PB9"],            # the last copy plays without versionId (MSFP Media playing 2.6: the first)
-    "defaultaudio": ["PB7"],        # without audioTrack, not the file's default audio (MSFP Media playing 2.6)
+    "chatty": ["VW5"],              # as a viewer, progress every 10 s while paused (OMLP playing 3: not more often than 45 s)
+    "nopaused": ["VW3"],            # as a viewer, the pause reported without paused true (OMLP playing 3)
+    "lastcopy": ["PB9"],            # the last copy plays without versionId (OMLP playing 2.6: the first)
+    "defaultaudio": ["PB7"],        # without audioTrack, not the file's default audio (OMLP playing 2.6)
 }
 
 
@@ -365,7 +365,7 @@ def end_to_end(verbose, faults=()):
     import run
     from msfpconf.checks import Suite
     from msfpconf.fake import FakeServer
-    from msfpmedia.report import FAIL, SKIP, Report
+    from omlp.report import FAIL, SKIP, Report
     fake = FakeServer({"suite.example.org": "127.0.0.1"}, faults=faults)
     port = free_ports(3)
     args = run.parser().parse_args([
@@ -402,7 +402,7 @@ def main():
         print("\n".join(bad))
         print("vectors: %d case(s) wrong" % len(bad))
         return 1
-    print("vectors: every case of vectors/v0/, of test-draft-strict.json (as core 0 section 17 says) and of msfp-media's "
+    print("vectors: every case of vectors/v0/, of test-draft-strict.json (as core 0 section 17 says) and of omlp's "
           "vectors/v0/ decides as the files say")
     if "--vectors-only" in sys.argv:
         return 0

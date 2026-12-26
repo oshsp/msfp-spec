@@ -1,12 +1,12 @@
 """A minimal MSFP version 0 server, in process, for selftest.py: the suite
-runs against it and must pass. It is built from spec/v0/, MSFP Media's text it carries, and from the
+runs against it and must pass. It is built from spec/v0/, OMLP's text it carries, and from the
 vectors (its keys are vectors/v0/keys.json's "a", "a2", "a3"; its
-playlists come from MSFP Media's vectors/v0/fetching.json, its subtitles,
+playlists come from OMLP's vectors/v0/fetching.json, its subtitles,
 PGS and fonts from its video.json), and does
 only what the suite needs. Test code: never a server for real use.
 
-It began as MSFP Media's fake source (msfp-media,
-conformance/msfpmedia/fake.py), and imports the rules of the language
+It began as OMLP's fake source (omlp,
+conformance/omlp/fake.py), and imports the rules of the language
 both follow from it, kept there once: the baseline, the default audio,
 the cap, byte ranges, the master playlist, a local title's image, the
 operator's change (T9) and the titles it removes, the gone refusal and
@@ -19,11 +19,11 @@ purpose where the two suites test different things:
   a state per peer: its playbacks, downloads, scans and the local
   switch; 404 not-supported for a part not on; a browser's fetch
   refused; the scan purpose, playback 8; 409 stream-limit-reached);
-  MSFP Media's is a product's API (a bearer token, its own paths and
+  OMLP's is a product's API (a bearer token, its own paths and
   limit refusal, plain http, one caller);
-- the capability list (MSFP Media playing 2.8): MSFP refuses it (400),
+- the capability list (OMLP playing 2.8): MSFP refuses it (400),
   so this fake reads none, and has neither the Dolby Vision film nor the
-  copy whose listing leaves out facts that MSFP Media's needs for it;
+  copy whose listing leaves out facts that OMLP's needs for it;
 - the faults: each fake honours the faults its own self-test runs
   (selftest.py's FAULTS, CHOICE and ALONE here); the gone faults are
   honoured by both;
@@ -44,14 +44,14 @@ import threading
 import time
 import urllib.parse
 
-from msfpmedia import load_vectors
-from msfpmedia.copies import check_previews_request, media_type, token, video_key
-from msfpmedia.media import serves
-from msfpmedia.listing import Malformed, kind_of, list_titles
-from msfpmedia.fake import (BAD, GONE, LYRICS, NF, byte_range, change_titles, default_audio, has_image, master_playlist,
+from omlp import load_vectors
+from omlp.copies import check_previews_request, media_type, token, video_key
+from omlp.media import serves
+from omlp.listing import Malformed, kind_of, list_titles
+from omlp.fake import (BAD, GONE, LYRICS, NF, byte_range, change_titles, default_audio, has_image, master_playlist,
                             over_cap, problem, ts_playlist, within_baseline)
-from msfpmedia.playback import progress_seconds
-from msfpmedia.music import check_lyrics_request, check_queue_request, music_key
+from omlp.playback import progress_seconds
+from omlp.music import check_lyrics_request, check_queue_request, music_key
 
 from . import ed25519
 from .carrier import TICKETS, scan_cap
@@ -72,7 +72,7 @@ JPEG = (b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
         b"\xff\xc0\x00\x11\x08\x00\x5a\x00\xa0\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01\xff\xd9")
 
 
-PICTURES = ("hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle")     # MSFP Media video 5.4's table
+PICTURES = ("hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle")     # OMLP video 5.4's table
 SYNC_EVERY = 5      # seconds between this server's group-syncs (groups 6 says 10 minutes: see _sync_loop)
 SYNC_PAGE = 2       # events per group-sync answer: small, so that the suite pages (groups 8.1 says at most 500)
 TEXTS = ("subrip", "webvtt", "mov_text", "ttml", "ass", "ssa")
@@ -103,7 +103,7 @@ class Peer:
         self.calls = []                 # (time, bucket)
         self.local = True               # its local titles shared with this peer (catalog 5)
         self.offer_seq = 0              # the seq of the last change of what it is offered
-        self.downloads = []             # when its downloads started (MSFP Media playing 6)
+        self.downloads = []             # when its downloads started (OMLP playing 6)
         self.scans = []                 # when its scans started (playback 8)
 
 
@@ -111,7 +111,7 @@ class FakeServer:
     def __init__(self, resolve, allow_http=False, faults=()):
         self.faults = set(faults)       # deliberate faults, for the self-test's second pass
         keys = json.load(open(os.path.join(VEC, "keys.json")))["keys"]
-        self.media = load_vectors("fetching")     # MSFP Media's vectors: HLS (fetching), subtitles and fonts (video)
+        self.media = load_vectors("fetching")     # OMLP's vectors: HLS (fetching), subtitles and fonts (video)
         self.video = load_vectors("video")
         self.key = Key(bytes.fromhex(keys["a"]["seed"]))
         self.next = [Key(bytes.fromhex(keys["a2"]["seed"])), Key(bytes.fromhex(keys["a3"]["seed"]))] + [Key() for _ in range(4)]
@@ -125,7 +125,7 @@ class FakeServer:
         self.seen = set()               # (key, nonce) accepted
         self.inflight = {}              # claimed key -> requests in flight (core 8.3 item 3)
         self.playbacks = {}             # id -> dict
-        self.gone = set()               # titles it offered and no longer holds (MSFP Media base 4: gone)
+        self.gone = set()               # titles it offered and no longer holds (OMLP base 4: gone)
         self.gone_local = set()         # those of them that were local (catalog 5: seen only with the local switch)
         self.tickets = {}               # ticket -> id
         self.seq = 1
@@ -144,9 +144,9 @@ class FakeServer:
         FILE = 4 * 1024 * 1024 + 123
 
         def copy(cid, height, etag, audio=("en",), subs=(), previews=False, parts=None, duration=7200000, video=True):
-            """A copy as MSFP Media video 3.2 to 3.8 say: H.264 High 4.0, 8-bit SDR in
+            """A copy as OMLP video 3.2 to 3.8 say: H.264 High 4.0, 8-bit SDR in
             BT.709, AAC-LC (the default track 5.1, the others stereo), its
-            track IDs its streams' indexes in the file (MSFP Media video 3.7)."""
+            track IDs its streams' indexes in the file (OMLP video 3.7)."""
             c = {"id": cid, "durationMs": duration + 417, "mediaType": "video/mp4" if video else "audio/mp4",
                  "size": FILE, "etag": etag}
             if parts:
@@ -580,12 +580,12 @@ class FakeServer:
     def op_watch(self):
         """A viewer of the suite's film Heat: play, paused at once and
         reported so (paused true), then reported at the answer's
-        progressSeconds (MSFP Media playing 3), stopped after watch_seconds."""
+        progressSeconds (OMLP playing 3), stopped after watch_seconds."""
         for p in list(self.peers.values()):
             if p.state != "paired" or not p.inbound:
                 continue
             # The suite's copy is H.264 and AAC in MP4, which this viewer
-            # plays as it is: it asks for the file (MSFP Media playing 2.7).
+            # plays as it is: it asks for the file (OMLP playing 2.7).
             a = self.call(p, "play", {"title": "movie/tmdb/949", "delivery": "file"})
             if not a or a.status != 200 or not isinstance(a.json.get("id"), str):
                 return
@@ -1083,7 +1083,7 @@ class FakeServer:
         return 200, dumps({"state": "rotated"}), sk
 
     def titles_call(self, peer, j, on, sk):
-        """MSFP Media listing 3, 3.6 (msfpconf.listing): libraries optional,
+        """OMLP listing 3, 3.6 (msfpconf.listing): libraries optional,
         the filters kind and under; a changes answer only without under."""
         if "nolibraries" in self.faults and "libraries" not in j:
             return 404, NF, sk
@@ -1121,19 +1121,19 @@ class FakeServer:
 
     @staticmethod
     def _shown(t):
-        """A title as titles sends it: no kind (MSFP Media listing 3: the key names it)."""
+        """A title as titles sends it: no kind (OMLP listing 3: the key names it)."""
         return dict([("key", t["key"]), ("library", t["library"])] +
                     [(k, v) for k, v in t.items() if k not in ("key", "kind", "library", "local")])
 
-    # ---- playback (MSFP Media playing 2 to 6, playback 2 to 8, MSFP Media video 5 and music 5) -------------------
+    # ---- playback (OMLP playing 2 to 6, playback 2 to 8, OMLP video 5 and music 5) -------------------
 
     def _copies(self, key):
         t = self.titles.get(key)
         return t.get("copies", []) if t else []
 
     def play_refusal(self, j, on):
-        """MSFP Media playing 2.2 step 1, 2.7, MSFP Media video 5.1, MSFP Media music 5.2: None, or why it is
-        a 400. MSFP Media base 3: a value that isn't a token (or a media
+        """OMLP playing 2.2 step 1, 2.7, OMLP video 5.1, OMLP music 5.2: None, or why it is
+        a 400. OMLP base 3: a value that isn't a token (or a media
         type) is malformed; an unknown well-formed one is a 409 later (step
         7). playback 2: a capability list is refused, whatever it holds."""
         if "capabilities" in j and "capsignored" not in self.faults:
@@ -1167,7 +1167,7 @@ class FakeServer:
                           ("audioChannels", lambda v: is_int(v) and v in (2, 6, 8)),
                           ("burnSubtitle", lambda v: isinstance(v, str))):
                 if f == "burnSubtitle" and mk == "track":
-                    continue                # ignored on a track: nothing to burn it into (MSFP Media music 5)
+                    continue                # ignored on a track: nothing to burn it into (OMLP music 5)
                 if f in tr and not ok(tr[f]):
                     return "transcode." + f
         if purpose == "download" and (known or delivery is None) and not (
@@ -1219,14 +1219,14 @@ class FakeServer:
         cp = cp or (copies[-1] if "lastcopy" in self.faults else copies[0])
         tr = j.get("transcode") or {}
         if music_key(t) == "track":
-            tr = {k: v for k, v in tr.items() if k != "burnSubtitle"}     # ignored on a track (MSFP Media music 5)
+            tr = {k: v for k, v in tr.items() if k != "burnSubtitle"}     # ignored on a track (OMLP music 5)
         if "audioTrack" in j and not (isinstance(j["audioTrack"], str) and re.fullmatch(r"a(0|[1-9][0-9]{0,2})", j["audioTrack"])):
             return 400, BAD, sk
         if "burnSubtitle" in tr and not re.fullmatch(r"s(0|[1-9][0-9]{0,2})", tr["burnSubtitle"]):
             return 400, BAD, sk
         now = time.time()
         # A play that replaces a live playback of this peer counts as if
-        # that one had ended (MSFP Media playing 2.2 step 8, 2.3; playback 6).
+        # that one had ended (OMLP playing 2.2 step 8, 2.3; playback 6).
         old = self.playbacks.get(j.get("replaces"))
         if not (old and old["peer"] is peer and old["live"] and old.get("kind") == "playback") or "replaces" in self.faults:
             old = None
@@ -1242,7 +1242,7 @@ class FakeServer:
         if purpose == "scan" and len([x for x in peer.scans if x > now - 86400]) >= lim["scansPerDay"]:
             return 409, busy, sk
         # Step 7: delivery-refused for the delivery as such, target-refused
-        # for a target it doesn't make (MSFP Media playing 2.2, 2.7; base 4).
+        # for a target it doesn't make (OMLP playing 2.2, 2.7; base 4).
         refused = problem(409, "delivery-refused", "This delivery is refused")
         target = refused if "targettype" in self.faults else problem(409, "target-refused", "This target is refused")
         if delivery == "file" and cp.get("parts", 1) > 1 and "partsfile" not in self.faults:
@@ -1282,7 +1282,7 @@ class FakeServer:
             method = "remux" if "baselinecopy" in self.faults else self._baseline(cp, audio, cap)
             if "baseline" in self.faults and "startPositionMs" in j and cp.get("parts", 1) < 2:
                 method = "direct"
-        # A transcode that converts nothing takes none (MSFP Media playing 2.6):
+        # A transcode that converts nothing takes none (OMLP playing 2.6):
         # video copy, or no video; audio copy, or no audio track.
         takes = method == "transcode" and not ((tr.get("videoCodec") == "copy" or not cp.get("video")) and
                                                (tr.get("audioCodec") == "copy" or not audio))
@@ -1301,14 +1301,14 @@ class FakeServer:
                 "file" if proto == "file" else "master.m3u8"), "protocol": proto}
         if audio and audio.get("id"):     # a track's copy is its own audio, with no track ID
             out["audioTrack"] = audio["id"]
-        # Audio renditions when asked and served as HLS (MSFP Media playing 2.3).
+        # Audio renditions when asked and served as HLS (OMLP playing 2.3).
         out["audioRenditions"] = proto == "hls" and j.get("audioRenditions") is True
         made = out["audioRenditions"] and "renditions" not in self.faults
         if purpose == "scan":
             out["scanBytes"] = self.scan_bytes
         served, fonts = [], 0
         if video_key(t) and proto != "file":
-            # MSFP Media video 5.4's table, a must for the formats it lists.
+            # OMLP video 5.4's table, a must for the formats it lists.
             for x in subs:
                 if x["format"] in PICTURES:
                     served.append({"id": x["id"], "form": "picture"})
@@ -1338,14 +1338,14 @@ class FakeServer:
                                "purpose": purpose, "copy": cp, "title": t, "queue": [e["title"] for e in queue if e],
                                "queueProto": [e["protocol"] if e else "" for e in queue], "proto": proto,
                                "renditions": made, "sent": 0, "played": now, "kind": "playback",
-                               # MPEG-TS segments: the baseline's (MSFP Media playing 2.7), or a remux asked in mp2t
+                               # MPEG-TS segments: the baseline's (OMLP playing 2.7), or a remux asked in mp2t
                                "ts": (not delivery and "baselinemp4" not in self.faults)
                                or (delivery == "remux" and (str(j.get("mediaType", "")).endswith("/mp2t")
                                                             or "remuxts" in self.faults)),
                                "subtitles": served, "fontCount": fonts, "scanBytes": out.get("scanBytes"),
                                "sheetCount": -(-layout["tileCount"] // (layout["columns"] * layout["rows"])) if layout else 0}
         if old is not None:
-            old["live"] = False     # replaced: it ends with this 200 (MSFP Media playing 2.3, 5)
+            old["live"] = False     # replaced: it ends with this 200 (OMLP playing 2.3, 5)
             self.tickets.pop(old["ticket"], None)
         if purpose == "download":
             peer.downloads.append(now)
@@ -1373,7 +1373,7 @@ class FakeServer:
         if self._report_refusal(j):
             return 400, BAD, sk
         if "paused" in j and not isinstance(j["paused"], bool) and "pausedtype" not in self.faults:
-            return 400, BAD, sk     # MSFP Media playing 3: paused is a boolean
+            return 400, BAD, sk     # OMLP playing 3: paused is a boolean
         p = self.playbacks.get(j["id"])
         if p and p["peer"] is peer and not p["live"] and p["purpose"] == "download" and "at" in j \
                 and time.time() <= p["played"] + 30 * 86400:
@@ -1390,7 +1390,7 @@ class FakeServer:
             p["live"] = False
         return 200, b"{}", sk
 
-    PROGRESS = 45   # the interval its play answers state (MSFP Media playing 2.3, 3)
+    PROGRESS = 45   # the interval its play answers state (OMLP playing 2.3, 3)
 
     TRICKPLAY = {"tileWidth": 160, "tileHeight": 90, "columns": 10, "rows": 10, "intervalMs": 10000, "tileCount": 50}
 
@@ -1404,13 +1404,13 @@ class FakeServer:
 
     def _hidden(self, peer, key):
         """Catalog 5: a local title, held or removed, is one a peer without
-        the local switch never sees: not-found, never gone (MSFP Media base
+        the local switch never sees: not-found, never gone (OMLP base
         4: gone only for a title the caller could see). Asked before _gone."""
         t = self.titles.get(key)
         return not peer.local and bool(t.get("local") if t else key in self.gone_local)
 
     def _gone(self, key, fault):
-        """MSFP Media base 4: a title it held for its peers and no longer holds
+        """OMLP base 4: a title it held for its peers and no longer holds
         is answered gone, on play, image, previews and lyrics (the fault:
         not-found instead)."""
         return key in self.gone and key not in self.titles and fault not in self.faults
@@ -1458,7 +1458,7 @@ class FakeServer:
             return 404, NF, sk
         return 200, LYRICS, sk
 
-    # ---- media (MSFP Media fetching 2, 3, 4.2; MSFP Media video 6) ----------------------------------------------------------
+    # ---- media (OMLP fetching 2, 3, 4.2; OMLP video 6) ----------------------------------------------------------
 
     def _master(self, p):
         return master_playlist(p)
@@ -1490,7 +1490,7 @@ class FakeServer:
                   "sheetCount": p.get("sheetCount", 0), "queue": p.get("queueProto", []), "names": names}
         why = serves(ticket, name, TICKETS)
         if why and "pastcount" in self.faults and name == "fonts/%d" % ticket["fontCount"] and ticket["fontCount"]:
-            why = None      # a built name served past its count (MSFP Media video 6.1: 404)
+            why = None      # a built name served past its count (OMLP video 6.1: 404)
         if why:
             return self.send(h, 404, b"")
         q = re.fullmatch(r"queue/([0-9]+)/(.+)", name)
@@ -1540,14 +1540,14 @@ class FakeServer:
         self.send(h, 200, body, ctype=ctype)
 
     def _range(self, rng, total):
-        """MSFP Media fetching 2.1 (byte_range); the fault range: the first of several ranges served."""
+        """OMLP fetching 2.1 (byte_range); the fault range: the first of several ranges served."""
         if "range" in self.faults and len(rng) == 1:
             rng = [rng[0].split(",")[0]]
         return byte_range(rng, total)
 
     def _file(self, h, p):
-        """MSFP Media fetching 3.2: the copy as it is, by ranges, with its ETag; a scan's
-        cap (media 4.2) and a download's pace (MSFP Media fetching 4.3)."""
+        """OMLP fetching 3.2: the copy as it is, by ranges, with its ETag; a scan's
+        cap (media 4.2) and a download's pace (OMLP fetching 4.3)."""
         cp = p["copy"]
         size, data = cp["size"], self.file_bytes(cp)
         common = [("Accept-Ranges", "bytes"), ("ETag", '"%s"' % cp["etag"])]

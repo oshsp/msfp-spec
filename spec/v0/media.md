@@ -3,7 +3,7 @@
 **Draft.**
 
 The `media` part carries
-[MSFP Media version 0's fetching](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md):
+[OMLP version 0's fetching](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md):
 what the stream URLs serve, how they are fetched (HLS, and the file
 itself read by byte ranges), their bounds, and the tickets that open
 them. In MSFP, the source is the owning server and the caller is the
@@ -34,8 +34,8 @@ specifications.
 
 Media URLs, their names, how the viewer's server builds them (built,
 never received) and the form of a ticket are fetching's
-([fetching section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls),
-[section 4.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#41-the-tickets-form)).
+([fetching section 1](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#1-the-urls),
+[section 4.1](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#41-the-tickets-form)).
 MSFP adds:
 
 - **Certificates.** Every fetch needs a *trusted* or *named* certificate
@@ -58,7 +58,7 @@ MSFP adds:
 ## 2. Requests
 
 Requests are fetching's
-([fetching section 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#2-requests):
+([fetching section 2](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#2-requests):
 ranges, methods, statuses, bounds). Between servers:
 
 - **Never a browser.** The viewer's server sends no `Origin`,
@@ -73,16 +73,16 @@ ranges, methods, statuses, bounds). Between servers:
   server send a `hello` and try again once, as
   [core section 3.2](core.md#32-https-certificates) says ("Renewals").
   It is the one retry of a failed fetch that MSFP allows
-  ([fetching section 2.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#23-statuses)).
+  ([fetching section 2.3](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#23-statuses)).
 - **Bounds per peer.** The bounds on fetches at once
-  ([fetching section 2.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#24-bounds))
+  ([fetching section 2.4](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#24-bounds))
   hold for each peer.
 
 ## 3. What is fetched
 
 What is fetched, and what the viewer's server checks before it relays
 it, are fetching's
-([fetching section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#3-what-is-fetched):
+([fetching section 3](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#3-what-is-fetched):
 HLS playlists, the file, the file as a plain file, subtitles, fonts,
 sheets and images). MSFP adds nothing to them.
 
@@ -90,7 +90,7 @@ sheets and images). MSFP adds nothing to them.
 
 The ticket kinds of the language, what each opens and how long each
 works are fetching's
-([fetching section 4.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#42-kinds-and-how-long-each-works)).
+([fetching section 4.2](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#42-kinds-and-how-long-each-works)).
 MSFP adds one kind:
 
 | Kind | Given by | Opens | Works until |
@@ -98,7 +98,7 @@ MSFP adds one kind:
 | scan | `play` with `purpose: scan` and `delivery: file` ([playback section 8](playback.md#8-scan-access)) | `file` only, by ranges, within the scan answer's `scanBytes` (section 4.2) | its playback ends, its idle limit included; at most 10 minutes after the answer |
 
 The carrier's endings of a playback, and so of its ticket
-([fetching section 4.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#42-kinds-and-how-long-each-works):
+([fetching section 4.2](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#42-kinds-and-how-long-each-works):
 access withdrawn, library no longer seen), are, in MSFP:
 
 - the pairing ends, the caller is no longer `paired`, or its key is
@@ -116,7 +116,7 @@ A download's limits are in `limits`
 ([playback section 5](playback.md#5-limits): `downloads`,
 `downloadsPerDay`, `downloadKbps`). `downloadKbps` is the speed cap by
 which the owning server paces a download ticket's bytes, as
-[fetching section 4.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#43-downloads)
+[fetching section 4.3](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#43-downloads)
 says.
 
 ### 4.2 Scans
@@ -136,7 +136,7 @@ part of a copy, outside a watched playback
   floor, 4 MiB, the value the caller counts on. The pairing's
   `scansPerDay` bounds the total. A range that would pass the cap is
   served as a `206` cut short at the cap (its *end* earlier than asked,
-  as [fetching section 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#21-ranges)
+  as [fetching section 2.1](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#21-ranges)
   allows); a range that starts once the cap is spent is answered `416`.
 - **Pace.** The owning server serves at most 2 of a scan's fetches at
   once, and answers `503` past that
@@ -147,13 +147,13 @@ part of a copy, outside a watched playback
 
 Test cases: `names` (what a scan ticket opens) and `scans` in
 [vectors/v0/media.json](../../vectors/v0/media.json). The rest of
-fetching's cases are MSFP Media's, in
-[vectors/v0/fetching.json](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/fetching.json).
+fetching's cases are OMLP's, in
+[vectors/v0/fetching.json](https://github.com/oshsp/omlp/blob/main/vectors/v0/fetching.json).
 
 ## 5. Security considerations
 
 Fetching's considerations hold
-([fetching section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#5-security-considerations):
+([fetching section 5](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#5-security-considerations):
 media protected by TLS only, hostile media, what remains, the file as
 it is). Between servers:
 
@@ -163,7 +163,7 @@ it is). Between servers:
   (section 2), so a viewer's server can't hand one on by mistake.
 - **Proxies in front of the stream root.** A server whose stream root
   sits behind a reverse proxy or a load balancer applies
-  [fetching section 4.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#41-the-tickets-form)
+  [fetching section 4.1](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#41-the-tickets-form)
   to its access logs too: a peer's tickets, `scan` tickets included,
   never stay in them.
 - **Scans** read a peer's copy outside a watched playback. Their cap
@@ -173,10 +173,10 @@ it is). Between servers:
 ## 6. Open questions
 
 Whether media should be signed (this list's item 1, before proposal 19)
-is [fetching's open question](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#6-open-questions).
+is [fetching's open question](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#6-open-questions).
 
 The choices below were made while this part held the fetching rules
-that are now MSFP Media's; their sections are fetching's unless MSFP is
+that are now OMLP's; their sections are fetching's unless MSFP is
 named. They are kept here as their record.
 
 Choices of the review round of 2026-11-16, all confirmed by the owner on
@@ -213,7 +213,7 @@ show):
 7. **URL forms**: `subtitles/<id>/whole`, `ass/<id>/<part>` and
    `ass/<id>/whole`, `fonts/<n>` (0 to 7 then; since proposal 17, below
    `fontCount`, at most 64 fonts a copy: `fonts/0` to `fonts/63`,
-   [MSFP Media's video, section 6.6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#66-fonts))
+   [OMLP's video, section 6.6](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md#66-fonts))
    and `image` (fetching section 1).
    The forms of every URL a content part adds are fetching's; video says
    only what their bytes are.

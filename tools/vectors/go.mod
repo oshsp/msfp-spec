@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	filippo.io/edwards25519 v1.1.1
-	msfp-media/tools/vectors v0.0.0
+	omlp/tools/vectors v0.0.0
 )
 
-replace msfp-media/tools/vectors => ../../../msfp-media/tools/vectors
+replace omlp/tools/vectors => ../../../omlp/tools/vectors

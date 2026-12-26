@@ -8,7 +8,7 @@ import (
 )
 
 // verifyRevPlayback checks the playback vectors (what MSFP decides of
-// MSFP Media's playing as it carries it), read back from the files: each
+// OMLP's playing as it carries it), read back from the files: each
 // value on its own.
 func verifyRevPlayback(read func(string) []byte) []error {
 	const file = "v0/playback.json"

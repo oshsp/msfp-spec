@@ -5,8 +5,8 @@
 //
 // The check also reads the specification's text: every link it gives to
 // a vector file resolves, and every case group it names is in that file.
-// MSFP's text links to MSFP Media's vectors too: -media names a checkout
-// of msfp-media (by default beside this repository) to check those.
+// MSFP's text links to OMLP's vectors too: -media names a checkout
+// of omlp (by default beside this repository) to check those.
 //
 // vectors/history/test-draft.json is never written: it came from Overfin's code, and
 // implementations keep copies of it. The check regenerates it and
@@ -24,7 +24,7 @@ import (
 func main() {
 	write := flag.Bool("write", false, "write the generated vector files before checking")
 	dir := flag.String("dir", "../../vectors", "the vectors folder")
-	media := flag.String("media", "../../../msfp-media", "a checkout of oshsp/msfp-media, beside this one: the vectors MSFP's text links to")
+	media := flag.String("media", "../../../omlp", "a checkout of oshsp/omlp, beside this one: the vectors MSFP's text links to")
 	flag.Parse()
 	mediaRepo = *media
 
@@ -86,7 +86,7 @@ func main() {
 		fail("%v", err)
 	}
 
-	// 3. The text's links to the files, MSFP's and MSFP Media's, resolve,
+	// 3. The text's links to the files, MSFP's and OMLP's, resolve,
 	// and the groups it names are in them.
 	for _, err := range verifyLinks(read, *dir) {
 		fail("%v", err)

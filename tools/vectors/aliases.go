@@ -1,8 +1,8 @@
 package main
 
-import "msfp-media/tools/vectors/rules"
+import "omlp/tools/vectors/rules"
 
-// MSFP Media's rules and helpers, from msfp-media's generator (the rules
+// OMLP's rules and helpers, from omlp's generator (the rules
 // package), by the names this program's code uses. MSFP depends on MSFP
 // Media, never the reverse.
 

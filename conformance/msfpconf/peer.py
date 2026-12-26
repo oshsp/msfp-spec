@@ -12,8 +12,8 @@ import threading
 import time
 import urllib.parse
 
-from msfpmedia import clip
-from msfpmedia.copies import media_type
+from omlp import clip
+from omlp.copies import media_type
 
 from . import ed25519
 from .wire import (FED, STREAM, H_SIG, MAX_INT, NotIJSON, answer_message, b64u, commitment, decimal, dumps, has_null,
@@ -21,7 +21,7 @@ from .wire import (FED, STREAM, H_SIG, MAX_INT, NotIJSON, answer_message, b64u, 
                    unb64u)
 
 NOT_FOUND = b'{"type":"not-found","title":"Not found","status":404}\n'
-MAX_POSITION = 8640000000       # MSFP Media playing 3 and 4: 100 days
+MAX_POSITION = 8640000000       # OMLP playing 3 and 4: 100 days
 
 
 def problem(status, typ, title, **extra):
@@ -347,23 +347,23 @@ class PeerServer:
 
     # ---- this suite as the owning server: the server under test plays its films ----------
 
-    PROGRESS = 60   # the interval its play answers state (MSFP Media playing 2.3, 3)
-    EXPIRY = 120    # MSFP Media playing 5: the idle limit, twice the interval
+    PROGRESS = 60   # the interval its play answers state (OMLP playing 2.3, 3)
+    EXPIRY = 120    # OMLP playing 5: the idle limit, twice the interval
 
     def _play(self, j, rec):
-        """MSFP Media playing 2: a film of this suite's catalog (the same short clip
+        """OMLP playing 2: a film of this suite's catalog (the same short clip
         for each), with a ticket under the stream root. delivery file: the
-        clip as it is; no delivery (the baseline, MSFP Media playing 2.7: its streams
+        clip as it is; no delivery (the baseline, OMLP playing 2.7: its streams
         already are H.264 and AAC) or a remux to mpegts: complete HLS of the
         clip in MPEG-TS; any other delivery, media type or codec: 409
         delivery-refused for another delivery, target-refused for another
-        media type (MSFP Media playing 2.2 step 7). The answer carries the
-        ticket, no URL, and progressSeconds (MSFP Media playing 2.3); the
+        media type (OMLP playing 2.2 step 7). The answer carries the
+        ticket, no URL, and progressSeconds (OMLP playing 2.3); the
         ticket opens the clip and its one preview sheet. A play that
         replaces a live playback of the server ends that one."""
         bad = self._play_faults(j)
         for b in bad:
-            rec["faults"].append("its play would be refused with 400: %s (MSFP Media playing 2.1, 2.2, 2.7; MSFP Media base 3)" % b)
+            rec["faults"].append("its play would be refused with 400: %s (OMLP playing 2.1, 2.2, 2.7; OMLP base 3)" % b)
         if bad:
             return 400, problem(400, "invalid-request", "Invalid request")
         keys = {t["key"] for page in self.pages.values() for t in page.get("titles", [])}
@@ -380,7 +380,7 @@ class PeerServer:
             return 409, problem(409, "delivery-refused", "This delivery is refused")
         old = self.playbacks.get(j.get("replaces")) if isinstance(j.get("replaces"), str) else None
         if old is not None and old["stopped"] is None and self.live(old):
-            old["stopped"] = time.time()    # replaced: it ends with this 200 (MSFP Media playing 2.3, 5)
+            old["stopped"] = time.time()    # replaced: it ends with this 200 (OMLP playing 2.3, 5)
             old["replaced"] = True
         for f in ("container", "audioLanguage", "subtitleLanguage", "subtitleTrack"):
             if f in j:
@@ -397,7 +397,7 @@ class PeerServer:
                            "audioRenditions": False, "progressSeconds": self.PROGRESS})
 
     def _previews(self, j, rec):
-        """MSFP Media video 5.6: a ticket for the clip's one sheet, for 10 minutes."""
+        """OMLP video 5.6: a ticket for the clip's one sheet, for 10 minutes."""
         keys = {t["key"] for page in self.pages.values() for t in page.get("titles", [])}
         if not isinstance(j.get("title"), str) or not isinstance(j.get("versionId"), str):
             return 400, problem(400, "invalid-request", "Invalid request")
@@ -413,7 +413,7 @@ class PeerServer:
     @staticmethod
     def _play_faults(j):
         """What in a play request the owning server refuses with 400
-        (MSFP Media playing 2.1, 2.2 step 1, 2.7; MSFP Media base 3: a value that isn't a
+        (OMLP playing 2.1, 2.2 step 1, 2.7; OMLP base 3: a value that isn't a
         token is malformed, an unknown token isn't)."""
         tok = re.compile(r"[a-z0-9._-]{1,32}")
         bad = []
@@ -434,7 +434,7 @@ class PeerServer:
             if d != "remux":
                 bad.append("mediaType without delivery remux")
             elif media_type(c) is None:
-                bad.append("mediaType %r isn't a media type (MSFP Media base 3)" % (c,))
+                bad.append("mediaType %r isn't a media type (OMLP base 3)" % (c,))
         elif d == "remux":
             bad.append("delivery remux without mediaType")
         if "transcode" in j:
@@ -474,16 +474,16 @@ class PeerServer:
 
     @staticmethod
     def _malformed(call, j, rec):
-        """MSFP Media playing 3 and 4: a progress or stop body this suite refuses with
+        """OMLP playing 3 and 4: a progress or stop body this suite refuses with
         400, noted as the server's fault."""
         bad = []
         if not isinstance(j.get("id"), str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", j["id"]):
-            bad.append("id %r isn't 1 to 64 characters of A-Z a-z 0-9 _ - (MSFP Media playing 2.3)" % j.get("id"))
+            bad.append("id %r isn't 1 to 64 characters of A-Z a-z 0-9 _ - (OMLP playing 2.3)" % j.get("id"))
         pos = j.get("positionMs")
         if "positionMs" in j and not (isinstance(pos, int) and not isinstance(pos, bool) and 0 <= pos <= MAX_POSITION):
             bad.append("positionMs %r isn't an integer from 0 to 8,640,000,000" % pos)
         if call == "progress" and "paused" in j and not isinstance(j["paused"], bool):
-            bad.append("paused %r isn't a boolean (MSFP Media playing 3)" % (j["paused"],))
+            bad.append("paused %r isn't a boolean (OMLP playing 3)" % (j["paused"],))
         at, now = j.get("at"), time.time()
         if "at" in j and not (isinstance(at, int) and not isinstance(at, bool) and now - 30 * 86400 <= at <= now + 300):
             bad.append("at %r isn't Unix seconds from 30 days ago to 5 minutes ahead" % at)
@@ -502,7 +502,7 @@ class PeerServer:
         return 200, b"{}"
 
     def _media(self, h, label):
-        """MSFP Media fetching 1 and 2.1: the clip at <stream root><ticket>/file, with
+        """OMLP fetching 1 and 2.1: the clip at <stream root><ticket>/file, with
         ranges, for a live playback's ticket."""
         rest = h.path[len(STREAM):].split("?")[0].split("/")
         rest = [rest[0], "/".join(rest[1:])] if len(rest) >= 2 else rest

@@ -326,7 +326,7 @@ func verifyAll(read func(string) []byte) []error {
 	}
 	// Proposal 20 (groups sections 3.2 and 3.7): read back from the file.
 	errs = append(errs, verifyCheckpoints(gf)...)
-	// MSFP's carrier vectors of MSFP Media: each part checks its own in
+	// MSFP's carrier vectors of OMLP: each part checks its own in
 	// its own file (verify_rev_<part>.go).
 	errs = append(errs, verifyRevMedia(read)...)
 	errs = append(errs, verifyRevPlayback(read)...)

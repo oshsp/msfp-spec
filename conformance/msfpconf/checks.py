@@ -1,6 +1,6 @@
 """The checks of core 0 (spec/v0/core.md): the code, discovery, strangers,
 pairing, waiting, hello and versions, JSON, signatures, nonces, answers.
-MSFP Media's checks are msfp-media's (msfpmedia.checks), run through
+OMLP's checks are omlp's (omlp.checks), run through
 the MSFP carrier (carrier.py); MSFP's checks of the parts that carry it
 are in parts.py; keys, addresses, servers that can't be called and the
 reader checks in keys.py. Each check names the file
@@ -12,8 +12,8 @@ import select
 import sys
 import time
 
-from msfpmedia import clip
-from msfpmedia.report import FAIL, PASS, SKIP, Fail, Result, Skip  # noqa: F401 (Fail and Skip for the checks here)
+from omlp import clip
+from omlp.report import FAIL, PASS, SKIP, Fail, Result, Skip  # noqa: F401 (Fail and Skip for the checks here)
 
 from .carrier import MsfpCarrier
 from .groups import GroupChecks
@@ -64,7 +64,7 @@ class Suite(PartChecks, KeyChecks, GroupChecks):
         self.address = args.address
         self.uncallable_address = None
         self.client = None
-        self.carrier = MsfpCarrier(self)        # what MSFP Media's checks reach the server through
+        self.carrier = MsfpCarrier(self)        # what OMLP's checks reach the server through
         self.peer = None
         self.cert = None
         self.paired = False
@@ -308,9 +308,9 @@ class Suite(PartChecks, KeyChecks, GroupChecks):
         self.peer.hosts.add(host_of(self.address))
         self.peer.offer = [{"id": "lib_conformance", "name": "Conformance films"}]
         # The clip (clip.py): H.264 Constrained Baseline 1.2 and AAC-LC mono
-        # at 22,050 Hz in MP4, track IDs its stream indexes (MSFP Media video 3.7), a
+        # at 22,050 Hz in MP4, track IDs its stream indexes (OMLP video 3.7), a
         # preview layout of one sheet so that a server reading the catalog
-        # is seen not to fetch previews ahead (MSFP Media video 5.5).
+        # is seen not to fetch previews ahead (OMLP video 5.5).
         clip_copy = [{"id": "c_clip", "durationMs": clip.DURATION_MS, "mediaType": "video/mp4", "size": len(clip.MP4),
                       "etag": clip.ETAG, "video": {"codec": "h264", "codecs": "avc1.42C00C", "width": 160, "height": 90,
                                                    "bitDepth": 8, "colour": {"primaries": 1, "transfer": 1, "matrix": 1},
@@ -691,7 +691,7 @@ class Suite(PartChecks, KeyChecks, GroupChecks):
                 raise Fail("libraries answered 200 before the server's operator accepted")
             self.signed(a, 404, "not-found")
             return "signed 404 not-found"
-        self.check("W3", "core 7.3; MSFP Media listing 2", "libraries before the server's operator accepts: a signed 404", libs_waiting)
+        self.check("W3", "core 7.3; OMLP listing 2", "libraries before the server's operator accepts: a signed 404", libs_waiting)
 
     def wait_for_accept(self):
         timeout = self.a.accept_timeout if self.a.accept_timeout is not None else (60 if self.a.no_operator else 600)
@@ -913,7 +913,7 @@ class Suite(PartChecks, KeyChecks, GroupChecks):
         def no_limits():
             a = self.signed(c.call("libraries", {}), 200)
             if "limits" in a.json:
-                raise Fail("libraries carries limits while playback is off (MSFP Media listing 2, playback 5: only when it is on)")
+                raise Fail("libraries carries limits while playback is off (OMLP listing 2, playback 5: only when it is on)")
             return "; libraries carries no limits"
 
         def no_video_titles():
@@ -922,7 +922,7 @@ class Suite(PartChecks, KeyChecks, GroupChecks):
             if not libs:
                 return "; nothing offered, titles not checked"
             t = self.signed(c.call("titles", {"libraries": libs}), 200)
-            from msfpmedia.content import video_key
+            from omlp.content import video_key
             vids = [x.get("key") for x in t.json.get("titles", []) if isinstance(x, dict) and video_key(x.get("key"))]
             if vids:
                 raise Fail("titles holds video titles while video is off: %s (catalog 5)" % vids[:3])
