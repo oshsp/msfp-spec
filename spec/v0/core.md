@@ -9,7 +9,7 @@ The core is what every MSFP server speaks: encodings, transport, keys, the
 pairing code, signed requests and answers, pairing and its states, key
 rotation and revocation, address changes, and how versions are agreed.
 The parts build on it. Most of them carry
-[MSFP Media version 0](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/README.md),
+[MSFP Media version 0](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md),
 the language of titles, copies and playbacks, between servers, and add
 what federation needs (who sees what, limits, the stream root, scans):
 [catalog](catalog.md) carries its listing (libraries and titles),
@@ -82,7 +82,7 @@ trusts only the servers it paired with, by hand or through a group.
   calls its peers; they never call it.
 - **MSFP Media**: the language the parts carry. MSFP is its carrier
   between servers
-  ([MSFP Media's base, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#1-terms)).
+  ([MSFP Media's base, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#1-terms)).
   Its words map to MSFP's: the **source** is the owning server, the
   peer that holds the title; the **caller** is the peer that lists,
   asks and fetches, the viewer's server; the **carrier** is MSFP. Version
@@ -91,8 +91,8 @@ trusts only the servers it paired with, by hand or through a group.
   by the parts that use them ([catalog](catalog.md#1-terms),
   [playback](playback.md#1-terms)). **Library**, **title key**, **copy**,
   **playback**, **ticket**: defined by MSFP Media
-  ([listing](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#1-terms),
-  [playing](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#1-terms)).
+  ([listing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#1-terms),
+  [playing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#1-terms)).
 
 An implementation may run beside its media server rather than inside it,
 with its own address, or behind the same reverse proxy with a discovery
@@ -175,7 +175,7 @@ identity (subgroup).
 ### 2.2 Text encodings
 
 base64url, hex and decimal integers written as text are as
-[MSFP Media's base, section 2.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#21-text-encodings)
+[MSFP Media's base, section 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#21-text-encodings)
 says. In MSFP:
 
 - **Decimal integers** are those of headers, signed messages and
@@ -185,7 +185,7 @@ says. In MSFP:
 ### 2.3 JSON
 
 Every body, the core's calls included, is JSON as
-[MSFP Media's base, section 2.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#22-json)
+[MSFP Media's base, section 2.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#22-json)
 says (I-JSON, exact member names, unknown members ignored, integers,
 `null`, members of the wrong type). MSFP adds:
 
@@ -215,7 +215,7 @@ says (I-JSON, exact member names, unknown members ignored, integers,
 ### 2.5 Case
 
 Case is as
-[MSFP Media's base, section 2.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#23-case)
+[MSFP Media's base, section 2.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#23-case)
 says (header names case-insensitive, everything else with one case:
 hex, enumerated values, title keys, language tags). MSFP adds:
 
@@ -281,7 +281,7 @@ Cases, valid and not, are in
   refused with the unsigned `404` of a failed check (section 6.4).
 - **Answer bodies.** `application/json` for `200` and `202`. Signed
   refusals are problem documents, as
-  [MSFP Media's base, section 4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#4-refusals)
+  [MSFP Media's base, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals)
   gives their form (section 8.2). One refusal has an empty body and no
   `Content-Type` (`409` on `pair`). The answer's media type is signed
   (section 6.3).
@@ -298,7 +298,7 @@ Cases, valid and not, are in
   signature check.
 - **Timeouts.** A caller should give each call 15 seconds in all.
 - **Content codings: none.** MSFP forbids the gzip and zstd that
-  [MSFP Media's base, section 2.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#22-json)
+  [MSFP Media's base, section 2.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#22-json)
   allows, on every federation call. A federation request and its answer carry
   no `Content-Encoding` other than `identity`, and the signatures of
   section 6 cover the body bytes as sent. A receiver sends its answers
@@ -506,7 +506,7 @@ unreachable peer, and nothing is sent: on a code, the redeeming server
 tells its operator that the address can't be reached; on an address
 change, the old address stays (section 13.2, step 3); on a media fetch,
 the fetch fails
-([MSFP Media's fetching, section 2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#2-requests)). A server may
+([MSFP Media's fetching, section 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#2-requests)). A server may
 also refuse an address when it reads it (a code, a `pair` request), but
 must check again at connection time, since a name's answer can change.
 
@@ -1086,7 +1086,7 @@ section 13.2, step 3 says (at most once an hour). An answer that carries
 `inbound: false` puts the peer back as one that can't be called, and the
 confirmation stops.
 Once it succeeds, the server reads the peer's catalog at once
-([MSFP Media's listing, section 3.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)): what it
+([MSFP Media's listing, section 3.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)): what it
 dropped while the peer couldn't be called comes back without waiting
 for the next reading.
 
@@ -1207,7 +1207,7 @@ without it, or with an invalid value.
 ### 8.2 Refusals
 
 A signed refusal is a problem document, as
-[MSFP Media's base, section 4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#4-refusals)
+[MSFP Media's base, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals)
 says: its form, `retryAfter`, `instead`, the language's refusals and
 what a caller does with a `type` it doesn't know. The signature covers
 whatever was sent. The language's refusals answer the parts' calls,
@@ -1295,7 +1295,7 @@ machine. Suggested numbers are in the
 - A `progress` refused this way waits for its next turn. A `stop` may be
   retried a few times; the owning server ends an unused playback at its
   idle limit anyway
-  ([MSFP Media's playing, section 5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)).
+  ([MSFP Media's playing, section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#5-a-playbacks-states-and-endings)).
 
 **A server that can't be called** (section 7.5) sends its `hello`s on a
 schedule of its own: every 20 seconds while a peer is `theirs` (for 24
@@ -1325,7 +1325,7 @@ none of this.
 Media fetches ([media](media.md)) are plain `GET`s, not signed, and their
 answers aren't signed either. Their statuses, and what the viewer's
 server does with each, are as
-[MSFP Media's base, section 5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#5-media-answers)
+[MSFP Media's base, section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#5-media-answers)
 says; the headers MSFP refuses with `404` are the browser headers of
 [media section 1](media.md#1-the-urls).
 
@@ -1340,7 +1340,7 @@ viewer's server takes it as a failed read of its media server.
 
 Open fields, tokens, media types, and what a receiver does with a value
 it doesn't know are as
-[MSFP Media's base, section 3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#3-unknown-values)
+[MSFP Media's base, section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#3-unknown-values)
 says, in every part. Its refusals of an unknown value that names what to
 serve are signed, as every refusal to a peer is (section 6.6).
 
@@ -1408,7 +1408,7 @@ with a valid code and proof; otherwise it gets a signed `404`. A `409`
 leaves the code live.
 
 Names, on both sides, are cleaned before they are stored, as
-[MSFP Media's base, section 2.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#21-text-encodings)
+[MSFP Media's base, section 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#21-text-encodings)
 cleans names, to 80 code points. An empty name becomes the host of the
 peer's address, with its port, as in the request message (section 6.2).
 
@@ -1585,11 +1585,11 @@ suspended, since its current key is the new one.
 | Name | What it holds | Calls | Needs |
 |------|---------------|-------|-------|
 | core | encodings, transport, keys, the code, signatures, pairing, states, rotation, addresses, versions | `pair`, `hello`, `rotate`, `revoke` | — |
-| `catalog` | carries MSFP Media's [listing](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md); adds offers and wants, what is shared, the server's name and `limits` in `libraries` | `libraries`, `titles`, `image` | the core |
-| `playback` | carries MSFP Media's [playing](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md); adds limits, what the owning server enforces, scan access | `play`, `progress`, `stop` | `catalog` and `media` |
-| `media` | carries MSFP Media's [fetching](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md); adds the stream root, its certificates, who may fetch, the scan ticket | plain `GET`s under the stream root | the core |
-| `video` | carries MSFP Media's [video](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md) (films, series and extras); adds who sees `local` titles, how extras and previews count, when sheets may be fetched | `previews`; it adds to `titles`, `play` and the media | `catalog`, `playback` and `media` |
-| `music` | carries MSFP Media's [music](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/music.md) (artists, albums and tracks); adds its limits and how they count | `lyrics`; it adds to `titles`, `play`, `progress`, `stop` and `limits` | `catalog`, `playback` and `media` |
+| `catalog` | carries MSFP Media's [listing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md); adds offers and wants, what is shared, the server's name and `limits` in `libraries` | `libraries`, `titles`, `image` | the core |
+| `playback` | carries MSFP Media's [playing](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md); adds limits, what the owning server enforces, scan access | `play`, `progress`, `stop` | `catalog` and `media` |
+| `media` | carries MSFP Media's [fetching](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md); adds the stream root, its certificates, who may fetch, the scan ticket | plain `GET`s under the stream root | the core |
+| `video` | carries MSFP Media's [video](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md) (films, series and extras); adds who sees `local` titles, how extras and previews count, when sheets may be fetched | `previews`; it adds to `titles`, `play` and the media | `catalog`, `playback` and `media` |
+| `music` | carries MSFP Media's [music](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md) (artists, albums and tracks); adds its limits and how they count | `lyrics`; it adds to `titles`, `play`, `progress`, `stop` and `limits` | `catalog`, `playback` and `media` |
 | `groups` | MSFP's own: groups of servers, events, mail, pairing through a group | `group-sync`, `group-push`, `group-pair`, `group-join`, `group-proof` | the core |
 
 The core and each part have their own version, an integer. Version 0 of
@@ -1597,7 +1597,7 @@ each is this document and [catalog.md](catalog.md),
 [playback.md](playback.md), [media.md](media.md), [video.md](video.md),
 [music.md](music.md) and [groups.md](groups.md). Version 0 of `catalog`,
 `playback`, `media`, `video` and `music` carries
-[MSFP Media version 0](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/README.md). A later version of a part may carry
+[MSFP Media version 0](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md). A later version of a part may carry
 a later version of MSFP Media; the part's version says which, and two
 servers that agree on a part's version agree on the MSFP Media version it
 carries.
@@ -1616,7 +1616,7 @@ optional: a server lists in `hello` the ones it handles, and two servers share o
 content parts both list
 ([catalog section 5](catalog.md#5-what-is-shared)). A receiver skips
 keys of a content part it doesn't speak
-([MSFP Media's listing, section 3.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#33-what-the-caller-keeps-of-each-title)).
+([MSFP Media's listing, section 3.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#33-what-the-caller-keeps-of-each-title)).
 
 ### 10.2 Announcing versions
 
@@ -2194,7 +2194,7 @@ people, and kept longer, than the secrets they could hold. A server must
 never write any of these into them, whole or in part:
 
 - a ticket, or a URL that holds one, such as a media URL
-  ([MSFP Media's fetching, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)). HTTP clients' error messages
+  ([MSFP Media's fetching, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)). HTTP clients' error messages
   often quote the URL: remove it first;
 - a pairing code, its secret, the secret's hash, or the pairing proof
   (section 5);
@@ -2219,7 +2219,7 @@ new optional member needs no new version as long as its absence keeps
 the old behaviour.
 
 MSFP Media has its own versions, under the same rules
-([MSFP Media's README](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/README.md#versioning)). Each part version states
+([MSFP Media's README](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md#versioning)). Each part version states
 the MSFP Media version it carries (section 10.1): version 0 of the parts
 carries MSFP Media version 0.
 
@@ -2257,16 +2257,16 @@ generator also checks them.
 | `groups.json` | a group's events, valid and not, with their reasons and the state a copy computes; overflow proofs, a checkpoint with its state document, retirement lines, the selected checkpoint and proofs against the owner; a code with a group; a request mail sealed with HPKE, with the recipient's key to open it ([groups](groups.md)) |
 
 MSFP Media's own cases, which hold under any carrier, are in
-[its vectors](https://github.com/msfp-io/msfp-media/tree/main/vectors):
-language codes and open values ([`base.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/base.json)), pages, the
+[its vectors](https://github.com/oshsp/msfp-media/tree/main/vectors):
+language codes and open values ([`base.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/base.json)), pages, the
 titles request, opaque key parts and `local` images
-([`listing.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/listing.json)), `play`, `progress` and `stop`
-([`playing.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/playing.json); MSFP's refusal over a pairing's
+([`listing.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/listing.json)), `play`, `progress` and `stop`
+([`playing.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/playing.json); MSFP's refusal over a pairing's
 limits, `409` `stream-limit-reached`, is the carrier's refusal there),
 media names, ranges, the file's answers and HLS
-([`fetching.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/fetching.json)), video titles, copies and the
-subtitle and font cases ([`video.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/video.json)), and music
-([`music.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/music.json)).
+([`fetching.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/fetching.json)), video titles, copies and the
+subtitle and font cases ([`video.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/video.json)), and music
+([`music.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/music.json)).
 
 The cases of [vectors/history/test-draft-strict.json](../../vectors/history/test-draft-strict.json)
 (keys, signatures, base64url, dates, integers, JSON) hold for core 0 too.
@@ -2394,20 +2394,20 @@ MSFP Media ([proposal 19](../../proposals/0019-msfp-media.md)); their
 links go to where those rules are now. Two of those rules have changed
 there since: a target the source doesn't make is refused with `409`
 `target-refused`, `delivery-refused` being for the delivery as such
-([MSFP Media's base, section 4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#4-refusals));
+([MSFP Media's base, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#4-refusals));
 and the interval of `progress` and the idle limit are the source's
-([MSFP Media's playing, section 3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#3-progress)).
+([MSFP Media's playing, section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#3-progress)).
 Points 43, 45, 46 and 47 read so. Points 42 and 44 name rules that have
 changed there too: a music copy's `durationMs` runs from 1 to
 86,400,000, and a copy without one in range is skipped
-([MSFP Media's music, section 3.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/music.md#33-a-tracks-copies));
+([MSFP Media's music, section 3.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md#33-a-tracks-copies));
 the request has no `maxAudioChannels` nor `subtitleLanguage` any more
 (a transcode's `audioChannels`,
-[MSFP Media's playing, section 2.7](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#27-delivery);
+[MSFP Media's playing, section 2.7](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#27-delivery);
 the subtitles are the caller's choice,
-[MSFP Media's video, section 5.4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles));
+[MSFP Media's video, section 5.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles));
 and a skip marker without an `endMs` in range is dropped
-([MSFP Media's video, sections 3.4 and 3.8](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#34-chapters-and-skip-markers)).
+([MSFP Media's video, sections 3.4 and 3.8](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#34-chapters-and-skip-markers)).
 
 **Rules and checks**
 
@@ -2547,8 +2547,8 @@ the owner on 2026-11-17; they may still change as implementations show)
     2. Optional descriptions for video titles (name, year), as music
        titles carry ([proposal 11](../../proposals/0011-music.md), open
        point 2, now settled in
-       [MSFP Media's video open question 4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#8-open-questions) and
-       [MSFP Media's music open questions](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/music.md#9-open-questions)), so that
+       [MSFP Media's video open question 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#8-open-questions) and
+       [MSFP Media's music open questions](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md#9-open-questions)), so that
        a viewer's server can list a peer's titles without TMDB.
        Proposal 16 took this answer for `local` titles only (a name, a
        year, one image); titles of a public database still carry keys
@@ -2629,12 +2629,12 @@ question above; they settle points the text left unclear or got wrong.
 40. The rest: no common core (sections 8.2, 10.3, 10.4); content codings
     (section 3); integers and other numbers (section 2.3, with
     `helloVersions` in section 17); and, in the parts, refusals of `play`
-    ([MSFP Media's playing, section 2.5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#25-refusals)), track IDs
-    ([MSFP Media's playing, section 2.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#21-the-request)), changes of a
-    title ([MSFP Media's listing, section 3.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)),
-    the relayed media type ([MSFP Media's fetching, section 3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#3-what-is-fetched)),
+    ([MSFP Media's playing, section 2.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#25-refusals)), track IDs
+    ([MSFP Media's playing, section 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#21-the-request)), changes of a
+    title ([MSFP Media's listing, section 3.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)),
+    the relayed media type ([MSFP Media's fetching, section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#3-what-is-fetched)),
     empty PGS parts, progress in a copy of several episodes, and `ids`
-    ([MSFP Media's video, sections 4.3, 5.2, 6.2 and 6.5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#65-picture-subtitles)).
+    ([MSFP Media's video, sections 4.3, 5.2, 6.2 and 6.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#65-picture-subtitles)).
 
 **Also decided by the owner on 2026-11-18**, points the text left
 unclear while the engine's API was written down:
@@ -2658,19 +2658,19 @@ unclear while the engine's API was written down:
     "fetched again when calls fail" now has a rule.
 42. Catalog and playback: a change of offers, or of the parts on, forces
     a whole reading, numbered in the change log
-    ([MSFP Media's listing, section 3.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)); a whole
+    ([MSFP Media's listing, section 3.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#32-whole-list-or-changes)); a whole
     reading that fails halfway keeps the last complete list, its pages
     dropped (the same section); track IDs have only the forms `a<n>` and
-    `s<n>` ([MSFP Media's listing, section 2.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#21-library-ids)); a
+    `s<n>` ([MSFP Media's listing, section 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#21-library-ids)); a
     negative or out-of-range `maxAudioChannels` or `maxHeight` gets
-    `400` ([MSFP Media's playing, section 2.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#22-what-the-source-does),
-    [MSFP Media's video, section 5.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#51-the-request)); a `subtitleLanguage`
+    `400` ([MSFP Media's playing, section 2.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#22-what-the-source-does),
+    [MSFP Media's video, section 5.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#51-the-request)); a `subtitleLanguage`
     matching a regular and a forced track chooses the regular one
-    ([MSFP Media's video, section 5.4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles)); a music
+    ([MSFP Media's video, section 5.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles)); a music
     `durationMs` of 0 counts as absent
-    ([MSFP Media's music, section 3.2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/music.md#32-what-the-caller-keeps)); the
+    ([MSFP Media's music, section 3.2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md#32-what-the-caller-keeps)); the
     viewer's server may pass a peer's `416` for a range the viewer asked
-    for ([MSFP Media's fetching, section 2.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#23-statuses)).
+    for ([MSFP Media's fetching, section 2.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#23-statuses)).
 
 **Platform neutrality, decided by the owner on 2026-11-18**, from the
 check of how Plex and Emby map onto MSFP
@@ -2679,43 +2679,43 @@ check of how Plex and Emby map onto MSFP
 43. Two changes. A copy may be several files played one after the other
     as one (parts); `file` is only for a copy of one file, and a copy of
     several parts is served as `hls`
-    ([MSFP Media's playing, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#1-terms),
-    [MSFP Media's fetching, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)). Only the subtitle tracks the
+    ([MSFP Media's playing, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#1-terms),
+    [MSFP Media's fetching, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)). Only the subtitle tracks the
     owning server can serve are listed, and a title's `subtitles` follow
-    the same rule ([MSFP Media's video, sections 3 and 5.4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles)).
+    the same rule ([MSFP Media's video, sections 3 and 5.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#54-choosing-the-subtitles)).
     Revised by proposal 16: a `delivery` `file` of a copy of several
     parts is refused (`409` `delivery-refused`); a copy lists all its
     subtitle tracks, giving URLs to those the owning server can serve
     apart; the title summary `subtitles` is gone
-    ([MSFP Media's video, section 3.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#33-streams-and-tracks)).
+    ([MSFP Media's video, section 3.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#33-streams-and-tracks)).
 44. Nine points stated: episodes keyed by their TMDB episode ID, looked
     up with the owning server's own TMDB access, a media server's numbers
-    not being TMDB's by default ([MSFP Media's video, sections 4.1 and 7](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#41-episode-order));
+    not being TMDB's by default ([MSFP Media's video, sections 4.1 and 7](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#41-episode-order));
     credits are `outro`, a marker with no known end ends at `durationMs`
-    ([MSFP Media's video, section 5.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#53-the-answer)); previews kept one image
+    ([MSFP Media's video, section 5.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#53-the-answer)); previews kept one image
     per interval are tiled into sheets, every *n*-th image allowed
-    ([MSFP Media's video, section 5.5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#55-seek-bar-previews)); the default
+    ([MSFP Media's video, section 5.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#55-seek-bar-previews)); the default
     audio is the file's, never a person's saved choice, and `role` is best
     effort, absent meaning the title's own sound
-    ([MSFP Media's playing, sections 2.3 and 2.6](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks));
+    ([MSFP Media's playing, sections 2.3 and 2.6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#26-choosing-the-copy-and-the-tracks));
     ISO 639-2 codes sent as ISO 639-1
-    ([MSFP Media's base, section 2.4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/base.md#24-language-tags), vectors `languageCodes` in [`base.json`](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/base.json));
+    ([MSFP Media's base, section 2.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/base.md#24-language-tags), vectors `languageCodes` in [`base.json`](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/base.json));
     the tag "MusicBrainz Track Id" holds the recording MBID
-    ([MSFP Media's music, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/music.md#1-terms)); with `file`, the viewer's
+    ([MSFP Media's music, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/music.md#1-terms)); with `file`, the viewer's
     player selects `audioTrack` itself
-    ([MSFP Media's fetching, section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)); an implementation may run
+    ([MSFP Media's fetching, section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/fetching.md#1-the-urls)); an implementation may run
     as a separate service, holding the narrowest credential (section 1).
 45. Six points stated, from the Jellyfin plugin, decided by the owner on
     2026-11-20: a track's position is the owning server's own stable
     number for it in the copy
-    ([MSFP Media's playing, section 2.3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#23-the-answer)); a server whose
+    ([MSFP Media's playing, section 2.3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#23-the-answer)); a server whose
     media server has no transcode budget makes one, and a remux found to
     re-encode counts as a transcode when the owning server can tell
     (playback section 6.2), ending when none is left (MSFP Media's
     playing, section 5); a server under a base path has its discovery document served at
     its address's root (section 11); a viewer's server sends `progress`
     no more often than every 45 seconds but never lets 2 minutes pass
-    without one, paused too ([MSFP Media's playing, section 3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/playing.md#3-progress)).
+    without one, paused too ([MSFP Media's playing, section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/playing.md#3-progress)).
 
 **Neutrality, decided by the owner on 2026-11-22**
 ([proposal 17](../../proposals/0017-neutrality.md)):
@@ -2727,13 +2727,13 @@ check of how Plex and Emby map onto MSFP
     of Overfin, Jellyfin, Plex and Kodi, and its suggested numbers, moved
     to the non-normative [implementers' notes](implementers.md). The
     schemes of title keys and of `ids` are listed in a
-    [registry](https://github.com/msfp-io/msfp-media/blob/main/spec/registry.md); a new scheme is an entry there, not a
+    [registry](https://github.com/oshsp/msfp-media/blob/main/spec/registry.md); a new scheme is an entry there, not a
     new version.
 47. The whole of proposal 17, as frozen: media types join tokens as a
     class of open value (section 8.5), kept in a fact and refused with
     `409` `delivery-refused` where they name what to serve; a viewer's
     server that doesn't know a copy's `mediaType`, `codec` or `threeD`,
     or can't parse its `codecs`, doesn't play it as it is; the lists are
-    the [registry](https://github.com/msfp-io/msfp-media/blob/main/spec/registry.md)'s or an outside vocabulary's, and
+    the [registry](https://github.com/oshsp/msfp-media/blob/main/spec/registry.md)'s or an outside vocabulary's, and
     ffmpeg is no longer one. A scan's read cap is the `scanBytes` of the
     scan's answer (section 8.4).

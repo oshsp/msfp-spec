@@ -6,7 +6,7 @@ server against [version 0](../spec/v0/README.md): the
 [catalog](../spec/v0/catalog.md), [playback](../spec/v0/playback.md),
 [media](../spec/v0/media.md), [video](../spec/v0/video.md) and, when the
 server lists it, [music](../spec/v0/music.md), and the
-[MSFP Media version 0](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/README.md)
+[MSFP Media version 0](https://github.com/oshsp/msfp-media/blob/main/spec/v0/README.md)
 those parts carry
 ([proposal 19](../proposals/0019-msfp-media.md): the language of titles,
 copies, `play`, `progress`, `stop` and fetching is MSFP Media's; MSFP
@@ -59,7 +59,7 @@ it passed, failed or was skipped. A document of MSFP Media is named so
 are separated by `;`.
 
 MSFP Media's checks are msfp-media's: the package `msfpmedia` in
-[msfp-media's conformance/](https://github.com/msfp-io/msfp-media/tree/main/conformance),
+[msfp-media's conformance/](https://github.com/oshsp/msfp-media/tree/main/conformance),
 which holds the checks of the language (listing, playing, fetching,
 video, music), its readers and their self-test against MSFP Media's
 vectors. This suite runs them through its MSFP carrier

@@ -15,11 +15,11 @@ import (
 var mediaRepo string
 
 // mediaVectors is where MSFP's text finds MSFP Media's vector files.
-const mediaVectors = "https://github.com/msfp-io/msfp-media/blob/main/vectors/"
+const mediaVectors = "https://github.com/oshsp/msfp-media/blob/main/vectors/"
 
 // vectorLink is a link of the text to a vector file, MSFP's
 // ([..](../../vectors/v0/<file>.json)) or MSFP Media's
-// ([..](https://github.com/msfp-io/msfp-media/blob/main/vectors/v0/<file>.json)).
+// ([..](https://github.com/oshsp/msfp-media/blob/main/vectors/v0/<file>.json)).
 var vectorLink = regexp.MustCompile(`\]\(((?:\.\./)*vectors/|` + regexp.QuoteMeta(mediaVectors) + `)((?:v0|history)/[a-z-]+\.json)\)`)
 
 // caseFiles are the files whose groups the text must each name: the ones

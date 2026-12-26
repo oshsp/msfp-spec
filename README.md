@@ -10,7 +10,7 @@ signed with the server's Ed25519 key. Titles are named by public IDs
 server's own `local` keys, so two servers agree on what a title is
 without sharing files or accounts. What MSFP carries, how a title and its
 copies are described, listed, played and fetched, is
-[MSFP Media](https://github.com/msfp-io/msfp-media), a language of its
+[MSFP Media](https://github.com/oshsp/msfp-media), a language of its
 own ([proposal 19](proposals/0019-msfp-media.md)). Servers pair by
 hand, from a one-line code, or through a group.
 
@@ -31,14 +31,14 @@ parts, and has a glossary. Then read the core.
 | [vectors/](vectors/README.md) | signed sample requests and answers, valid and invalid, for an implementation's tests |
 | [conformance/](conformance/README.md) | a test suite that pairs with your server as a peer and checks it against version 0 (Python 3, standard library only) |
 | [api/](api/README.md) | the application-side API of the MSFP libraries (informative, not part of the protocol) |
-| [tools/](tools/vectors/) | the generator of the test vectors (it builds with a checkout of [msfp-media](https://github.com/msfp-io/msfp-media) beside this repository) |
+| [tools/](tools/vectors/) | the generator of the test vectors (it builds with a checkout of [msfp-media](https://github.com/oshsp/msfp-media) beside this repository) |
 
 ## Implementations
 
 Libraries, which do the protocol for a media server:
 
-- [msfp-go](https://github.com/msfp-io/msfp-go), in Go;
-- [msfp-dotnet](https://github.com/msfp-io/msfp-dotnet), in C#.
+- [msfp-go](https://github.com/oshsp/msfp-go), in Go;
+- [msfp-dotnet](https://github.com/oshsp/msfp-dotnet), in C#.
 
 Servers:
 

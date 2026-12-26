@@ -3,7 +3,7 @@
 **Draft.**
 
 The `video` part carries
-[MSFP Media version 0's video](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md)
+[MSFP Media version 0's video](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md)
 between paired servers: films, series and their extras, their title
 keys, their copies, how they play, and the subtitles, fonts and preview
 sheets served for them. Everything MSFP Media's video says holds, under
@@ -39,14 +39,14 @@ specifications.
 ## 1. Terms
 
 The terms are MSFP Media's
-([video section 1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#1-terms)).
+([video section 1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#1-terms)).
 A **local title** is a title keyed under the `local` scheme
-([MSFP Media's video, section 4.5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#45-the-local-scheme)).
+([MSFP Media's video, section 4.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#45-the-local-scheme)).
 
 ## 2. Libraries
 
 What a video library holds is as
-[MSFP Media's video, section 2](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#2-libraries)
+[MSFP Media's video, section 2](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#2-libraries)
 says. Which libraries a peer sees is the catalog's
 ([catalog section 5](catalog.md#5-what-is-shared)).
 
@@ -54,13 +54,13 @@ says. Which libraries a peer sees is the catalog's
 
 A video title, its copies, streams, tracks, chapters, skip markers,
 extras and the description of a local title are as
-[MSFP Media's video, section 3](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#3-titles)
+[MSFP Media's video, section 3](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#3-titles)
 says.
 
 ## 4. Title keys
 
 Video's title keys are as
-[MSFP Media's video, section 4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#4-title-keys)
+[MSFP Media's video, section 4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#4-title-keys)
 says. Between servers, **the owner chooses** whether to share local
 titles at all: off by default, it is allowed per pairing and per group.
 An owning server sends local titles only to a peer it allows them; a
@@ -70,7 +70,7 @@ change of that choice is a change of what it offers
 ## 5. Playing a film, an episode or an extra
 
 Playing a film, an episode or an extra is as
-[MSFP Media's video, section 5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#5-playing-a-film-an-episode-or-an-extra)
+[MSFP Media's video, section 5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#5-playing-a-film-an-episode-or-an-extra)
 says. Between servers:
 
 - An extra's playback counts against the pairing's `streams` as any
@@ -82,7 +82,7 @@ says. Between servers:
 
 The layout of seek-bar previews, the ticket they are fetched under and
 their caching are as
-[MSFP Media's video, section 5.5](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#55-seek-bar-previews)
+[MSFP Media's video, section 5.5](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#55-seek-bar-previews)
 says. Between servers:
 
 - **When sheets may be fetched.** A viewer's server never fetches
@@ -90,7 +90,7 @@ says. Between servers:
   For a copy a person opens (its page, its chapter list, a playback, a
   scrub), how it fetches the sheets, all at once or one by one, is its
   choice. Showing chapter images
-  ([MSFP Media's video, section 3.4](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#34-chapters-and-skip-markers))
+  ([MSFP Media's video, section 3.4](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#34-chapters-and-skip-markers))
   counts as opening.
 - A `429` `rate-limited` on `previews` (section 5.6) means no previews
   of that peer until `retryAfter`.
@@ -98,7 +98,7 @@ says. Between servers:
 ### 5.6 previews
 
 `previews` is as
-[MSFP Media's video, section 5.6](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#56-previews)
+[MSFP Media's video, section 5.6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#56-previews)
 says. Between servers, it is a signed `POST` under the peer's base path,
 as every call is ([core section 8](core.md#8-common-rules-for-every-call)).
 The owning server answers it with a signed `404` `not-supported` when
@@ -110,13 +110,13 @@ The owning server answers it with a signed `404` `not-supported` when
 
 Video's URLs, what is fetched for it, WebVTT, ASS, picture subtitles,
 fonts and the image of a local title are as
-[MSFP Media's video, section 6](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#6-media)
+[MSFP Media's video, section 6](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#6-media)
 says. The stream root, its certificates and who may fetch under it are
 the [media part](media.md)'s.
 
 ## 7. Security considerations
 
-[MSFP Media's video, section 7](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#7-security-considerations)
+[MSFP Media's video, section 7](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#7-security-considerations)
 holds. Between servers, besides:
 
 - **Local titles** are text and pixels a peer chose; they are off by
@@ -127,5 +127,5 @@ holds. Between servers, besides:
 ## 8. Open questions
 
 The open questions and settled choices of video are MSFP Media's
-([video section 8](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/video.md#8-open-questions)).
+([video section 8](https://github.com/oshsp/msfp-media/blob/main/spec/v0/video.md#8-open-questions)).
 This part has none of its own.

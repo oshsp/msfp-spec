@@ -8,8 +8,8 @@ server sends or accepts. Two servers interoperate if they follow
 
 | Piece | State |
 |-------|-------|
-| Go engine | **built**: [msfp-io/msfp-go](https://github.com/msfp-io/msfp-go) (module `github.com/msfp-io/msfp-go`, v0.13.0), package `msfp` at its root, with the toolkit `wire`, `describe` (a media file to a copy's description, with ffprobe), two stores (`store/memory`, `store/jsonfile`) and an example host (`examples/share-folder`) |
-| C# engine | **built**: [msfp-io/msfp-dotnet](https://github.com/msfp-io/msfp-dotnet), NuGet packages `Msfp.Protocol` (the toolkit), `Msfp.Engine` (the engine, with `MemoryStore` and `JsonFileStore`) and `Msfp.Describe`, 0.12.0-preview, msfp-go v0.13 in .NET; an example host (`examples/ShareFolder`) |
+| Go engine | **built**: [oshsp/msfp-go](https://github.com/oshsp/msfp-go) (module `github.com/oshsp/msfp-go`, v0.13.0), package `msfp` at its root, with the toolkit `wire`, `describe` (a media file to a copy's description, with ffprobe), two stores (`store/memory`, `store/jsonfile`) and an example host (`examples/share-folder`) |
+| C# engine | **built**: [oshsp/msfp-dotnet](https://github.com/oshsp/msfp-dotnet), NuGet packages `Msfp.Protocol` (the toolkit), `Msfp.Engine` (the engine, with `MemoryStore` and `JsonFileStore`) and `Msfp.Describe`, 0.12.0-preview, msfp-go v0.13 in .NET; an example host (`examples/ShareFolder`) |
 | Overfin on the Go engine | **built**: [overfin.md](overfin.md) |
 | The MSFP Jellyfin plugin on the C# engine | **built**: `Msfp.Engine` 0.11.0-preview |
 
@@ -81,7 +81,7 @@ RedeemCode(text) -> PeerView
   rotate). Peers never see them.
 - **Library IDs.** The host names its libraries by its own IDs. Peers
   see only the opaque public IDs the engine makes
-  ([listing 2.1](https://github.com/msfp-io/msfp-media/blob/main/spec/v0/listing.md#21-library-ids)).
+  ([listing 2.1](https://github.com/oshsp/msfp-media/blob/main/spec/v0/listing.md#21-library-ids)).
 - **Copies** are named by an opaque handle from the host. The engine
   stores it and passes it back, never sends it. A peer sees a version ID:
   `ver_` + the first 16 bytes of HMAC-SHA-256(IDs secret, `"version\n" +
@@ -101,7 +101,7 @@ RedeemCode(text) -> PeerView
 
 | Concept | Go | C# |
 |---------|------------|-------------|
-| Package | `github.com/msfp-io/msfp-go` (package `msfp`); toolkit `…/wire` | package `Msfp.Engine`, namespace `Msfp` (stores in `Msfp.Stores`); toolkit package and namespace `Msfp.Protocol` |
+| Package | `github.com/oshsp/msfp-go` (package `msfp`); toolkit `…/wire` | package `Msfp.Engine`, namespace `Msfp` (stores in `Msfp.Stores`); toolkit package and namespace `Msfp.Protocol` |
 | Engine | `*msfp.Engine`, `msfp.Open(ctx, Config)` | `Msfp.MsfpEngine`, `MsfpEngine.OpenAsync(MsfpConfig, ct)` |
 | Host interfaces | `Store`, `Catalog`, `Playback`, `Media`, `Sealer`, `Clock`, `Dialer`, `Notifier`, `SheetEncoder`; optional `Images`, `Lyrics`, `ChangeLog` | `IStore` (its transactions `IStoreTx`), `ICatalog`, … ; `TimeProvider` for the clock |
 | Calls | `RedeemCode(ctx, text) (PeerView, error)` | `Task<PeerView> RedeemCodeAsync(string text, CancellationToken ct)` |

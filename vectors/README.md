@@ -10,7 +10,7 @@ Values for an implementation's tests to check against. They are under
 | [v0/](v0/) | core 0 and its parts | The generator below. Keys and commitments, a `msfp-pair-0.` code with an `https` address, signed requests and answers under the MSFP labels and headers (with the answer's media type), a rotation statement, a revocation statement, a `hello` carrying `core`, `parts`, `certificates` and `address`, the `hello`s of a server that can't be called (`inbound: false`, `knownKey`, and an answer carrying `rotation` and `revocation`), address and code verdicts under core 0, the discovery document's `base` (`bases`), what a receiver keeps of a `hello`'s versions (`helloVersions`), the addresses of servers that can't be called (`msfp-<26>.invalid`), the destinations a server refuses to connect to, what MSFP decides of MSFP Media as it carries it (the purpose scan and its tickets, the refusal of a capability list, a scan answer's `scanBytes`, and what a caller keeps of `limits`: `playback.json` and `media.json`), and a group's events and the state they give, a code with a group, `group-join`'s proof, a sealed request mail, an overflow, checkpoints and the lines their watermarks draw, and a wrong document's proof ([groups](../spec/v0/groups.md); [core section 17](../spec/v0/core.md#17-test-vectors)). |
 
 **MSFP Media's vectors are its own**, in
-[msfp-media's vectors/](https://github.com/msfp-io/msfp-media/tree/main/vectors):
+[msfp-media's vectors/](https://github.com/oshsp/msfp-media/tree/main/vectors):
 the language's cases, which hold under any carrier (language codes, open
 values, pages, the titles request, `local` images, `play`, `progress`
 and `stop`, media names, HLS, subtitles, fonts, video and music). The

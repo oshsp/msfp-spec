@@ -24,7 +24,7 @@ import (
 func main() {
 	write := flag.Bool("write", false, "write the generated vector files before checking")
 	dir := flag.String("dir", "../../vectors", "the vectors folder")
-	media := flag.String("media", "../../../msfp-media", "a checkout of msfp-io/msfp-media, beside this one: the vectors MSFP's text links to")
+	media := flag.String("media", "../../../msfp-media", "a checkout of oshsp/msfp-media, beside this one: the vectors MSFP's text links to")
 	flag.Parse()
 	mediaRepo = *media
 

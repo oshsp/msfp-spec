@@ -5,7 +5,7 @@ Status: Adopted (2026-11-26), written (2026-11-27); vectors split
 list's open points settled (2026-11-28). Every choice below is the owner's, taken on
 2026-11-25 and 2026-11-26; where this text fills a gap the owner left to
 the writing, it says "writing choice". Written into a new spec,
-[msfp-media](https://github.com/msfp-io/msfp-media), and into spec/v0.
+[msfp-media](https://github.com/oshsp/msfp-media), and into spec/v0.
 
 Touches: every part of spec/v0 except `groups`; the registry moves; the
 vectors and the conformance suite moved after the text (below). The
@@ -27,7 +27,7 @@ change, and a player has to read a federation spec to play a video.
 
 **MSFP Media** is a language of its own: what a title is, what a copy
 is, how a caller lists them, asks to play one, fetches it and reports on
-it. It is a separate spec, `msfp-media`, in msfp-io, with its own
+it. It is a separate spec, `msfp-media`, in oshsp, with its own
 version. A **carrier** brings it between two ends and decides who may
 use it: MSFP between paired servers; a product's own API between its
 players and its server (Overfin). MSFP references the MSFP Media
