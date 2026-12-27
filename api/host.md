@@ -236,13 +236,15 @@ a warning in the log).
   are the host libraries that hold it. The engine sends one public ID.
 - A title its part can't name is keyed under the `local` scheme
   (`movie/local/<opaque>`, `series/local/<opaque>`), with a `Name` (and
-  a `Year`, an `Image`) of the host's
+  a `Year`, an `Image`, an `ImageRevision`) of the host's
   ([listing 4.3](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#43-titles-no-public-source-knows-the-description)).
   Extras are titles of their own, of kind `extra`, keyed under their
   film, series or season (`<key>/x/<opaque>`), with an `ExtraType`
   ([video 3.9](https://github.com/oshsp/omlp/blob/main/spec/v0/video.md#39-extras)). Their opaque parts are
   made with `engine.OpaqueKeyPart(id)`
-  ([listing 4.2](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#42-opaque-parts-of-a-key)). The
+  ([listing 4.2](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#42-opaque-parts-of-a-key)). An
+  extra is sent only in a library that holds its film, series or season
+  too ([listing 3.5](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#35-extras)). The
   operator shares local titles per pairing and per group (`SetLocal`,
   `SetGroupLocal`), off by default.
 - An episode keyed by its TMDB episode ID is looked up at TMDB when the
@@ -277,12 +279,13 @@ a warning in the log).
 titles ([listing 4.4](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#44-the-image-of-a-local-title-image)):
 `Image(key) -> Bytes`, one JPEG or PNG of at most 1 MiB, 1 to 4,096
 pixels wide and tall; `NotFound` for none. The engine checks it before
-it leaves.
+it leaves. A new image comes with a new `ImageRevision` on its title.
 
 **`Lyrics`**, optional, on a Catalog that shares its tracks' lyrics
 ([music 6](../spec/v0/music.md#6-lyrics)): `Lyrics(peer, copy) ->
 []wire.Lyrics`, at most 8 sets; `NotFound` for none. The engine cleans
-them before they leave.
+them before they leave. New lyrics come with a new `LyricsRevision` on
+the copy.
 
 **`ChangeLog`**, optional, for a host whose database notes changes:
 
@@ -290,6 +293,9 @@ them before they leave.
 |--------|---------|
 | `Seq() -> Int` | the change number now |
 | `Changes(libraries, since, after, limit) -> ChangePage` | what changed after `since`: `{Present, Gone, Last, More}`; `TooOld` when the log no longer goes back that far (the engine then sends the whole list) |
+
+A film, a series or a season whose libraries change changes its extras
+too: which are sent, and in which library, depends on both.
 
 Without it, the engine keeps the log itself in storage (`OwnLogTx`),
 reading every title at each refresh. Without either, every reading is a

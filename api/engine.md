@@ -317,10 +317,15 @@ ReportOffline(id, OfflineReport)          errors: NotFound, InvalidRequest, Play
 | `Queue` | for a track, at most 5 tracks to play after it, each with its own copy and delivery if it names them (`QueueEntry`, [music 5.2](../spec/v0/music.md#52-the-queue)) |
 | `Replaces` | a playback of the same viewer to stop first; its `stop` waited for up to 5 seconds |
 
+- Each request carries a `requestId` of the engine's. When no answer
+  came, or an unsigned one, the engine sends the same request once more:
+  the peer answers with the playback the first one started, never a
+  second ([playing 2.3](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#23-the-answer)).
 - The engine refuses before calling when the part is off, the peer
   can't be used, or its last limits say no stream.
 - **Busy now**: `StreamLimitReached`, `ServerBusy` (a `503`, or no
-  answer, or an unsigned one), `BackingOff` (a `429`, or calls
+  answer, or an unsigned one; a playback over before its answer came),
+  `BackingOff` (a `429`, or calls
   unanswered lately). **Not playable**: `NotPlayable` and the rest
   ([playing 2.5](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#25-refusals)). What lasts
   (`KeyLost`, `Suspended`, `Uncallable`, `NotSupported`, a destination
@@ -362,7 +367,7 @@ forgets the playback. `positionMs` -1: not known.
 **`Restart`** starts a new playback of the copy a playback of delivery
 `file` was reading, once it ended (a long pause), so that the host reads
 on at the same byte: the same title, copy, purpose and delivery, only
-if the new answer's etag is the one being read; otherwise
+if the new answer is of that copy and its etag the one being read; otherwise
 `CopyChanged`, and the title must be read again.
 
 **`ReportOffline`** sends a download's late report
@@ -434,8 +439,8 @@ refusal), `NotPaired`, `Uncallable`, `Suspended`, `NotSupported`,
 | Method | Content | Spec |
 |--------|---------|------|
 | `PreviewSheet(peer, key, versionID, n) -> Bytes` | seek-bar preview sheet `n` of a copy, by the catalog's layout, re-encoded. Only for a copy someone opened, never for a whole library. During a live playback of the copy its ticket opens the sheets; otherwise one `previews` call per copy, its ticket shared by every viewer until it expires. Sheets are kept in memory (64 MiB) while the copy's etag and layout hold. Also `CopyChanged`, `ServerBusy` | [video 5.5](../spec/v0/video.md#55-seek-bar-previews), [5.6](../spec/v0/video.md#56-previews) |
-| `TrackLyrics(peer, key, versionID) -> []wire.Lyrics` | a track's copy's lyrics, cleaned; the host keeps them while the copy's etag holds | [music 6](../spec/v0/music.md#6-lyrics) |
-| `TitleImage(peer, key) -> (Bytes, format)` | a local title's image, checked and re-encoded (`wire.ImageJPEG` or `wire.ImagePNG`); the host keeps it, shown as the owner's, and asks again only when the title changes. One at a time per peer | [listing 4.4](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#44-the-image-of-a-local-title-image) |
+| `TrackLyrics(peer, key, versionID) -> []wire.Lyrics` | a track's copy's lyrics, cleaned; the host keeps them with the `Etag` and the `LyricsRevision` the copy had before the call, and asks again once either is another, the revision appearing or disappearing included | [music 6](../spec/v0/music.md#6-lyrics) |
+| `TitleImage(peer, key) -> (Bytes, format)` | a local title's image, checked and re-encoded (`wire.ImageJPEG` or `wire.ImagePNG`); the host keeps it, shown as the owner's, with the `ImageRevision` the title had before the call; it drops it and asks again when the title's is another, appears or disappears, and without one when the title changes. One at a time per peer | [listing 4.4](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#44-the-image-of-a-local-title-image) |
 
 ## 7. Events
 
@@ -568,8 +573,8 @@ peer's title, the one public ID it was listed in).
 
 | Type | Fields |
 |------|--------|
-| `VideoTitle` | `Copies` (`wire.Copy`; of a peer's title, each ID is its version ID), `Place` (`Season`, `Episode`: TMDB's current numbers; required for an episode keyed by its TMDB episode ID, which isn't sent without it; a peer's is always set for those), `With` (episode keys), `IDs` (`imdb`, `tvdb`…; sent only on episodes and on titles keyed under `tvdb`), `ExtraType` (an extra's), `Name`, `Year`, `Image` (a local film's or series' description). `BestCopy`, `AudioLanguages` and `SubtitleLanguages` work out from the copies what a title list shows |
-| `MusicTitle` | `Name`, `Artists`, `ArtistNames`, `PrimaryType`, `SecondaryTypes`, `Compilation`, `Date`, `OriginalDate`, `Genres`, `Album`, `Disc`, `Number`, `Copies` (`wire.MusicCopy`), `Image` (a local artist's or album's), `IDs`. A track's artists, names, dates and genres are sent only when they differ from its album's: of a peer's, an absent one is its album's |
+| `VideoTitle` | `Copies` (`wire.Copy`; of a peer's title, each ID is its version ID), `Place` (`Season`, `Episode`: TMDB's current numbers; required for an episode keyed by its TMDB episode ID, which isn't sent without it; a peer's is always set for those), `With` (episode keys), `IDs` (`imdb`, `tvdb`…; sent only on episodes and on titles keyed under `tvdb`), `ExtraType` (an extra's), `Name`, `Year`, `Image` (a local film's or series' description), `ImageRevision` (opaque, of an ID's form: changes whenever the image does; it must not tell what the image is). `BestCopy`, `AudioLanguages` and `SubtitleLanguages` work out from the copies what a title list shows |
+| `MusicTitle` | `Name`, `Artists`, `ArtistNames`, `PrimaryType`, `SecondaryTypes`, `Compilation`, `Date`, `OriginalDate`, `Genres`, `Album`, `Disc`, `Number`, `Copies` (`wire.MusicCopy`; its `LyricsRevision` changes whenever the copy's lyrics do), `Image` and `ImageRevision` (a local artist's or album's), `IDs`. A track's artists, names, dates and genres are sent only when they differ from its album's: of a peer's, an absent one is its album's |
 
 **`Limits`**: `Streams` (0 to 1,000), `Transcodes` (0 to streams),
 `BitrateKbps` (0: none, up to 1,000,000), `Downloads` (at once, 0 to
@@ -590,7 +595,8 @@ kind: its titles' keys say what it holds. **`CodeView`** `{ID, Note, Created, Ex
 **The toolkit** (package `wire`, `github.com/oshsp/msfp-go/wire`) has the protocol's pieces: keys, codes,
 signatures, strict JSON, pins, statements, and helpers a host uses:
 `ParseKey` (a title key, refusing all but the canonical form),
-`CleanText`, `WebVTTPart`, `Origin`, `CheckAddress`, `SentTag` and
+`CleanName` (a title's or a library's name) and `CleanText` (a server's
+or a group's, stricter), `WebVTTPart`, `Origin`, `CheckAddress`, `SentTag` and
 `SentTags` (a media server's language codes as MSFP sends them).
 
 ## 11. An example
