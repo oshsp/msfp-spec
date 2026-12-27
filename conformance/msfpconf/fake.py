@@ -9,7 +9,8 @@ It began as OMLP's fake source (omlp,
 conformance/omlp/fake.py), and imports the rules of the language
 both follow from it, kept there once: the baseline, the default audio,
 the cap, byte ranges, the master playlist, a local title's image, the
-operator's change (T9) and the titles it removes, the gone refusal and
+operator's change (T9), the titles it removes and the image and
+lyrics it replaces (T16), the play sent again, the gone refusal and
 the lyrics answer. Its methods _copies, _gone, _baseline,
 _report_refusal, close and file_bytes are written as that one's. A rule
 of the language fixed in one fake is fixed in the other. They differ on
@@ -48,9 +49,9 @@ from omlp import load_vectors
 from omlp.copies import check_previews_request, media_type, token, video_key
 from omlp.media import serves
 from omlp.listing import Malformed, kind_of, list_titles
-from omlp.fake import (BAD, GONE, LYRICS, NF, byte_range, change_titles, default_audio, has_image, master_playlist,
-                            over_cap, problem, ts_playlist, within_baseline)
-from omlp.playback import progress_seconds
+from omlp.fake import (BAD, GONE, JPEG, JPEG_2, LYRICS, LYRICS_2, NF, REVISED, byte_range, change_titles, default_audio,
+                            has_image, master_playlist, over_cap, problem, ts_playlist, within_baseline)
+from omlp.playback import progress_seconds, sent_again
 from omlp.music import check_lyrics_request, check_queue_request, music_key
 
 from . import ed25519
@@ -68,10 +69,6 @@ PARTS = {"catalog": [VERSION], "playback": [VERSION], "media": [VERSION], "video
          "groups": [VERSION]}
 NEEDS = {"catalog": (), "media": (), "groups": (), "playback": ("catalog", "media"),
          "video": ("catalog", "playback", "media"), "music": ("catalog", "playback", "media")}
-JPEG = (b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
-        b"\xff\xc0\x00\x11\x08\x00\x5a\x00\xa0\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01\xff\xd9")
-
-
 PICTURES = ("hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle")     # OMLP video 5.4's table
 SYNC_EVERY = 5      # seconds between this server's group-syncs (groups 6 says 10 minutes: see _sync_loop)
 SYNC_PAGE = 2       # events per group-sync answer: small, so that the suite pages (groups 8.1 says at most 500)
@@ -105,6 +102,7 @@ class Peer:
         self.offer_seq = 0              # the seq of the last change of what it is offered
         self.downloads = []             # when its downloads started (OMLP playing 6)
         self.scans = []                 # when its scans started (playback 8)
+        self.requests = {}              # requestId -> the play that started a playback under it, its ID, its answer
 
 
 class FakeServer:
@@ -127,6 +125,7 @@ class FakeServer:
         self.playbacks = {}             # id -> dict
         self.gone = set()               # titles it offered and no longer holds (OMLP base 4: gone)
         self.gone_local = set()         # those of them that were local (catalog 5: seen only with the local switch)
+        self.pictures, self.words = {}, {}      # the images and lyrics the operator's change replaced
         self.tickets = {}               # ticket -> id
         self.seq = 1
         self.log = []                   # (seq, key, "add"/"gone")
@@ -184,8 +183,13 @@ class FakeServer:
             "movie/tmdb/603": {"kind": "movie", "library": L0, "copies": [
                 dict({k: v for k, v in copy("v_Mx1", 1080, "f603").items() if k != "mediaType"}, container="matroska")
                 if "container" in self.faults else copy("v_Mx1", 1080, "f603")]},
+            # In two libraries, its extra in the second alone (T11).
+            "movie/tmdb/27205": {"kind": "movie", "library": L0, "also": [L1], "copies": [copy("v_In1", 1080, "f27205")]},
+            "movie/tmdb/27205/x/Mk4bT1": {"kind": "extra", "library": L1, "extraType": "featurette",
+                                          "copies": [copy("x_3", 1080, "x27205", duration=300000)]},
+            # Its image changes with the operator's change, and its revision with it (T16).
             "movie/local/q3Zp0Lw8": {"kind": "movie", "library": L0, "name": "Summer 2019", "year": 2019, "image": True,
-                                     "local": True, "copies": [copy("h_1", 720, "loc1", duration=600000)]},
+                                     "imageRevision": "i1", "local": True, "copies": [copy("h_1", 720, "loc1", duration=600000)]},
             # Removed by the operator's change (T9), for the gone checks of image and previews (I4, PV4).
             "movie/local/r7Kx2Mn4": {"kind": "movie", "library": L0, "name": "Winter 2020", "year": 2020, "image": True,
                                      "local": True, "copies": [copy("h_2", 720, "loc2", previews=True, duration=600000)]},
@@ -204,6 +208,9 @@ class FakeServer:
                                                              "secondaryTypes": ["compilation"],
                                                              "ids": {"mbreleasegroup": "0b000000-0000-4000-8000-0000000000ff"}},
             "artist/mb/0a000000-0000-4000-8000-000000000001": {"kind": "artist", "library": L2, "name": "Simon & Garfunkel"},
+            # An album whose artist isn't listed (T15).
+            "album/local/Dm7kQ2": {"kind": "album", "library": L2, "name": "Demos", "artists": ["artist/local/Gb3xN8"],
+                                   "artistNames": "The Garage Band", "local": True},
         }
         # The third track is removed by the operator's change (T9), for the gone check of lyrics (MU5).
         for n, (name, lyr) in enumerate((("Bridge over Troubled Water", None), ("The Boxer", "synced"), ("Cecilia", "plain"))):
@@ -212,6 +219,8 @@ class FakeServer:
                  "etag": "tr%d" % n, "sampleRate": 44100, "bitDepth": 16, "channels": 2}
             if lyr:
                 c["lyrics"] = lyr
+            if lyr == "synced":
+                c["lyricsRevision"] = "w1"      # changed with the lyrics by the operator's change (T16)
             self.titles["track/mb/0c000000-0000-4000-8000-00000000000%d" % (n + 3)] = {
                 "kind": "track", "library": L2, "name": name, "album": "album/mb/0b000000-0000-4000-8000-000000000002",
                 "disc": 1, "number": n + 1, "copies": [c]}
@@ -618,6 +627,13 @@ class FakeServer:
             local = {k for k, t in self.titles.items() if t.get("local")}
             change_titles(self)
             self.gone_local |= local - self.titles.keys()
+            # The image and the lyrics replaced, the copies' bytes as they were.
+            film, track = self.titles[REVISED[0]], self.titles[REVISED[1]]
+            self.pictures[REVISED[0]], self.words[REVISED[1]] = JPEG_2, LYRICS_2
+            if "stalerevision" not in self.faults:
+                film["imageRevision"], track["copies"][0]["lyricsRevision"] = "i2", "w2"
+                if "quietrevision" not in self.faults:
+                    self.changes.update({k: self.seq for k in REVISED})
 
     def _local(self, on):
         with self.lock:
@@ -1093,7 +1109,7 @@ class FakeServer:
         if "under" in self.faults:
             q.pop("under", None)
         offered = [x["id"] for x in self.libraries]
-        held = [{"key": k, "libraries": [t["library"]], "season": (t.get("place") or {}).get("season"),
+        held = [{"key": k, "libraries": [t["library"]] + t.get("also", []), "season": (t.get("place") or {}).get("season"),
                  "album": t.get("album"), "artists": t.get("artists")}
                 for k, t in self.titles.items() if peer.local or not t.get("local")]
         try:
@@ -1104,11 +1120,17 @@ class FakeServer:
                 raise Malformed("after")
         except Malformed:
             return 404, NF, sk
+        if "extradropped" in self.faults:       # the fault: an extra only when its title is listed in its library
+            asked = set(j.get("libraries", offered))
+            lib = {t["key"]: min(asked & set(t["libraries"]), default=None, key=str.encode) for t in held}
+            listed = [(k, x) for k, x in listed if kind_of(k)[0] != "extra" or lib.get(video_key(k).parent) == x]
+        if "underhidden" in self.faults and "under" in j and j["under"] not in self.titles:
+            listed = []                         # the fault: nothing under a key it doesn't list
         since, after = j.get("since", 0), j.get("after", "")
         if may and ((0 < since <= self.seq and since >= peer.offer_seq) or ("since" in self.faults and since > self.seq)):
-            shown = {k for k, _ in listed}
+            shown = dict(listed)
             keys = sorted((k for k, s in self.changes.items() if s > since), key=str.encode)
-            titles = [self._shown(dict(self.titles[k], key=k)) for k in keys if k in shown]
+            titles = [self._shown(dict(self.titles[k], key=k, library=shown[k])) for k in keys if k in shown]
             kind = q.get("kind")
             gone = [k for k in keys if k not in self.titles and (kind is None or kind_of(k)[0] == kind)
                     and not self._hidden(peer, k)]
@@ -1117,13 +1139,15 @@ class FakeServer:
         out = {"titles": [self._shown(dict(self.titles[k], key=k, library=lib)) for k, lib in page[:5000]], "seq": self.seq}
         if len(page) > 5000:
             out["next"] = page[4999][0]
+        elif "emptynext" in self.faults:
+            out["next"] = ""                    # the fault: an empty next after the last title
         return 200, dumps(out), sk
 
     @staticmethod
     def _shown(t):
         """A title as titles sends it: no kind (OMLP listing 3: the key names it)."""
         return dict([("key", t["key"]), ("library", t["library"])] +
-                    [(k, v) for k, v in t.items() if k not in ("key", "kind", "library", "local")])
+                    [(k, v) for k, v in t.items() if k not in ("key", "kind", "library", "also", "local")])
 
     # ---- playback (OMLP playing 2 to 6, playback 2 to 8, OMLP video 5 and music 5) -------------------
 
@@ -1140,6 +1164,8 @@ class FakeServer:
             return "capabilities"
         if "replaces" in j and not (isinstance(j["replaces"], str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", j["replaces"])):
             return "replaces"
+        if "requestId" in j and not (isinstance(j["requestId"], str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", j["requestId"])):
+            return "requestId"
         t = j.get("title")
         if not isinstance(t, str):
             return "title"
@@ -1199,10 +1225,33 @@ class FakeServer:
 
     _default_audio = staticmethod(default_audio)
 
+    def _sent_again(self, peer, j):
+        """OMLP playing 2.3, playback 2: the answer to a play whose
+        requestId started a playback of this pairing already, or None for a
+        request like any other."""
+        first, pid, answer = peer.requests.get(j.get("requestId"), (None, None, None))
+        if first is None or "norequestid" in self.faults:       # the fault: requestId ignored
+            return None
+        p = self.playbacks[pid]
+        got = sent_again(first, None if p["live"] else time.time() - p["ended"], j)
+        if got == "400" and "looserequestid" in self.faults:    # the fault: another request given the first's answer
+            got = "same answer"
+        if got == "410" and "endedrequestid" in self.faults:    # the fault: started again once ended
+            got = None
+        return {"same answer": (200, answer), "400": (400, BAD),
+                "410": (410, problem(410, "playback-stopped", "Playback was stopped"))}.get(got)
+
+    def _end(self, p):
+        if p["live"]:
+            p["live"], p["ended"] = False, time.time()
+
     def play(self, peer, j, on, sk):
         why = self.play_refusal(j, on)
         if why:
             return 400, BAD, sk
+        again = self._sent_again(peer, j)
+        if again:
+            return again + (sk,)
         t, purpose, delivery = j["title"], j.get("purpose", "play"), j.get("delivery")
         lim = self.limits
         busy = problem(409, "stream-limit-reached", "Too many streams on this account")
@@ -1345,13 +1394,15 @@ class FakeServer:
                                "subtitles": served, "fontCount": fonts, "scanBytes": out.get("scanBytes"),
                                "sheetCount": -(-layout["tileCount"] // (layout["columns"] * layout["rows"])) if layout else 0}
         if old is not None:
-            old["live"] = False     # replaced: it ends with this 200 (OMLP playing 2.3, 5)
+            self._end(old)          # replaced: it ends with this 200 (OMLP playing 2.3, 5)
             self.tickets.pop(old["ticket"], None)
         if purpose == "download":
             peer.downloads.append(now)
         if purpose == "scan":
             peer.scans.append(now)
         self.tickets[ticket] = pid
+        if "requestId" in j:
+            peer.requests[j["requestId"]] = (j, pid, dumps(out))
         return 200, dumps(out), sk
 
     def _report_refusal(self, j):
@@ -1387,7 +1438,7 @@ class FakeServer:
             return 400, BAD, sk
         p = self.playbacks.get(j["id"])
         if p and p["peer"] is peer:
-            p["live"] = False
+            self._end(p)
         return 200, b"{}", sk
 
     PROGRESS = 45   # the interval its play answers state (OMLP playing 2.3, 3)
@@ -1442,7 +1493,7 @@ class FakeServer:
             return 404, GONE, sk
         if not peer.local or not has_image(j["title"], self.titles.get(j["title"])):
             return 404, NF, sk
-        return 200, dumps({"ticket": self._ticket(peer, "image")}), sk
+        return 200, dumps({"ticket": self._ticket(peer, "image", picture=self.pictures.get(j["title"], JPEG))}), sk
 
     def lyrics(self, peer, j, on, sk):
         if "music" not in on:
@@ -1456,7 +1507,7 @@ class FakeServer:
         cp = next((c for c in self._copies(j["title"]) if c["id"] == j["versionId"]), None)
         if cp is None or cp.get("lyrics") not in ("plain", "synced"):
             return 404, NF, sk
-        return 200, LYRICS, sk
+        return 200, self.words.get(j["title"], LYRICS), sk
 
     # ---- media (OMLP fetching 2, 3, 4.2; OMLP video 6) ----------------------------------------------------------
 
@@ -1500,7 +1551,7 @@ class FakeServer:
         body, ctype, ranged = None, "application/octet-stream", False
         m = re.fullmatch(r"(subtitles|ass|pictures)/(s[0-9]+)/(0|[1-9][0-9]{0,3}|whole)", name)
         if kind in ("image", "previews") or name.startswith("trickplay/"):
-            body, ctype = JPEG, "image/jpeg"
+            body, ctype = p.get("picture", JPEG), "image/jpeg"
         elif name == "master.m3u8":
             body, ctype = self._master(p), "application/vnd.apple.mpegurl"
         elif name.endswith(".m3u8"):

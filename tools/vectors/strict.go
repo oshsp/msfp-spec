@@ -404,6 +404,36 @@ func checkBase(s string) error {
 // b32 is lowercase base32 (RFC 4648 section 6, a-z2-7), no padding.
 var b32 = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)
 
+// cleanName is core section 9.1's cleaning of a server's or a group's
+// name, cut to max code points. OMLP's own (base section 2.1) keeps
+// joiners and complete flags; this one keeps neither.
+func cleanName(s string, max int) string {
+	var b strings.Builder
+	space := false
+	for _, r := range s { // 1. runs of White_Space become one space
+		if unicode.Is(unicode.White_Space, r) {
+			if !space {
+				b.WriteByte(' ')
+			}
+			space = true
+			continue
+		}
+		space = false
+		b.WriteRune(r)
+	}
+	t := strings.Map(func(r rune) rune { // 2. Cc and Cf removed
+		if unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		return r
+	}, b.String())
+	t = strings.Trim(t, " ") // 3. both ends trimmed
+	if r := []rune(t); len(r) > max {
+		t = string(r[:max]) // 4. cut, then trimmed again
+	}
+	return strings.Trim(t, " ")
+}
+
 // uncallableAddress is the address a server that can't be called must
 // have (spec/v0/core.md section 5.2): https://msfp-<26>.invalid, the 26
 // characters being 16 bytes in lowercase base32.

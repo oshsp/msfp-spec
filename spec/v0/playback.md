@@ -84,6 +84,18 @@ MSFP adds:
   the libraries the caller may see are those offered to that peer
   ([catalog section 5](catalog.md#5-what-is-shared)). At step 8, the
   limits are section 5's, counted as section 6 says.
+- **A request sent again**
+  ([playing section 2.3](https://github.com/oshsp/omlp/blob/main/spec/v0/playing.md#23-the-answer)):
+  the caller a `requestId` belongs to is the pairing, whatever key the
+  peer signs with by then
+  ([core section 12](core.md#12-key-rotation-and-revocation)). A `play`
+  sent again is a new signed request, with a new nonce
+  ([core section 6.5](core.md#65-nonces-replay-and-restarts)), whose body
+  carries the same members. It counts against the `play` limit of
+  [core section 8.3](core.md#83-limits-and-overload), as every request
+  does. When the same playback answers it, it counts against none of the
+  limits of section 5, and changes neither a scan's `scanBytes` nor its
+  10 minutes.
 - **`scanBytes` in the answer**, scans only: the bytes the scan's ticket
   may read in all (section 8). With `purpose` `scan`, 4,194,304 to
   1,073,741,824; missing, not an integer or out of range, the viewer's
@@ -277,7 +289,8 @@ Between servers they are the owning server's choice, off by default
   `downloadsPerDay` (started in any 24 hours), never against `streams`
   or `transcodes`; a transcode takes one from the server's budget
   (section 6). Over `downloads` or `downloadsPerDay`: `409`
-  `stream-limit-reached`.
+  `stream-limit-reached`. A download that starts over with a new `play`
+  counts again in `downloadsPerDay`.
 - **The speed cap** is `downloadKbps`, paced as
   [fetching section 4.3](https://github.com/oshsp/omlp/blob/main/spec/v0/fetching.md#43-downloads)
   says.

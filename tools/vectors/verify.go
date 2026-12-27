@@ -180,6 +180,12 @@ func verifyAll(read func(string) []byte) []error {
 			bad("v0/strict.json: helloVersions %q: the file says valid=%v, output %q; the rules give %v, %q", str(x, "name"), x["valid"], str(x, "output"), err, got)
 		}
 	}
+	for _, v := range load("v0/strict.json")["names"].([]any) {
+		x := v.(obj)
+		if got := cleanName(str(x, "text"), 80); got != str(x, "output") {
+			bad("v0/strict.json: names %q: the file says %q; the rules give %q", str(x, "name"), str(x, "output"), got)
+		}
+	}
 	// vectors/v0/
 	keys := load("v0/keys.json")
 	checkKeys("v0/keys.json", keys["keys"].(obj), true)

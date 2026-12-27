@@ -74,7 +74,9 @@ MSFP adds two members to the answer:
 
 What the caller keeps of them:
 
-- `name` cleaned as in [core section 9.1](core.md#91-pair). Names are
+- `name`, the receiver's own, cleaned as in
+  [core section 9.1](core.md#91-pair); the libraries' names are cleaned as
+  listing section 2.2 says. Names are
   text, never markup: a receiver treats them as text wherever it shows
   them, and may clean further. A top-level `name` that isn't a string
   fails the answer (the caller treats the peer as unreachable and keeps
@@ -191,7 +193,9 @@ section; "section" alone is this part's.
    of version 0 ([proposal 16](../../proposals/0016-version-0-revision.md)),
    a whole-list reading sets `next` only when titles remain, so it never
    ends with an empty page; a changes reading sets it when there may be
-   more changes, and may end with one
+   more changes, and may end with one. Only an absent `next` ends a
+   reading: an empty one, or one that isn't after the request's `after`,
+   fails it
    ([listing section 3.1](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#31-paging-and-ordering)).
 2. **How often a library ID may change** (proposal 2, open point 2).
    [Listing section 2.1](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#21-library-ids) says "stable" and "never reused"; a cap (for example "only
@@ -233,8 +237,9 @@ gave no bound for them):
    shared by video and music.
 9. **`local` sharing on a link** follows the union of its relations, as
    offers do (section 5).
-10. **Extras** are sent only with their title, in its library, and go
-    with it ([listing section 3.5](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#35-extras)).
+10. **Extras** are sent only while their title is, when one library
+    asked for that the peer may see holds both, and go with the title
+    ([listing section 3.5](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#35-extras)).
 11. **After `play` disagrees with the catalog**, the viewer's server
     reads again with `since` as soon as the spacing of section 3 allows
     ([listing section 3.4](https://github.com/oshsp/omlp/blob/main/spec/v0/listing.md#34-copies)).

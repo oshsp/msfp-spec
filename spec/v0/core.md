@@ -1291,7 +1291,9 @@ machine. Suggested numbers are in the
 - `hello`, `libraries` and `titles` wait for their next turn on their
   usual schedule, if that comes later.
 - A `play` refused this way isn't retried by itself: the viewer is told
-  "busy now" and may try again.
+  "busy now" and may try again. When no answer came, or an unsigned one,
+  the caller can't tell whether a playback started: a `play` with a
+  `requestId` may then be sent again ([playback section 2](playback.md#2-play)).
 - A `progress` refused this way waits for its next turn. A `stop` may be
   retried a few times; the owning server ends an unused playback at its
   idle limit anyway
@@ -1407,10 +1409,25 @@ proof first, then whether the key is known. A known key gets `409` only
 with a valid code and proof; otherwise it gets a signed `404`. A `409`
 leaves the code live.
 
-Names, on both sides, are cleaned before they are stored, as
+**Names.** The names of servers and of groups are untrusted text, never
+markup. An operator tells servers apart by them, so they are cleaned more
+strictly than
 [OMLP's base, section 2.1](https://github.com/oshsp/omlp/blob/main/spec/v0/base.md#21-text-encodings)
-cleans names, to 80 code points. An empty name becomes the host of the
-peer's address, with its port, as in the request message (section 6.2).
+cleans the names of libraries and titles: no joiner and no tag character
+is kept. Each side cleans the other's name before it stores it, in this
+order:
+
+1. every run of characters with the Unicode `White_Space` property
+   becomes one space;
+2. every other control and format character (Unicode Cc and Cf) is
+   removed, U+200C, U+200D and the tag characters included;
+3. the spaces at both ends are trimmed;
+4. the result is cut to 80 code points, and trimmed again.
+
+An empty name becomes the host of the peer's address, with its port, as
+in the request message (section 6.2).
+
+Test cases: `names` in [vectors/v0/strict.json](../../vectors/v0/strict.json).
 
 ### 9.2 hello
 
@@ -2251,6 +2268,7 @@ generator also checks them.
 | [`strict.json`](../../vectors/v0/strict.json), `destinations` | IP addresses a server connects to for a peer by default, or refuses (section 3.3) |
 | [`strict.json`](../../vectors/v0/strict.json), `uncallableAddresses` | addresses of a server that can't be called, `https://msfp-<26>.invalid`, with their verdicts (section 5.2) |
 | [`strict.json`](../../vectors/v0/strict.json), `helloVersions` | `hello` bodies and the versions a receiver keeps of them, or a bad body: `"core":[0,2.5]` lists core 0, and an unknown member or part of `null` is ignored (sections 2.3 and 10.2) |
+| [`strict.json`](../../vectors/v0/strict.json), `names` | names of servers and of groups, and what is stored of them (section 9.1) |
 | [`strict.json`](../../vectors/v0/strict.json), `bases` | values of the discovery document's `base`, with their verdicts (section 11) |
 | [`playback.json`](../../vectors/v0/playback.json), `requests`, `deliveries`, `answers`, `scans` and `limits` | what MSFP decides of OMLP's playing as it carries it: the purpose `scan`, the refusal of a capability list, a scan answer's `scanBytes`, a scan's limits and reads, and what a caller keeps of `limits` ([playback](playback.md) sections 2, 5 and 8) |
 | [`media.json`](../../vectors/v0/media.json), `names` and `scans` | the names a scan ticket opens, and the answers to a scan's fetches past its cap ([media section 4.2](media.md#42-scans)) |
@@ -2737,3 +2755,9 @@ check of how Plex and Emby map onto MSFP
     the [registry](https://github.com/oshsp/omlp/blob/main/spec/registry.md)'s or an outside vocabulary's, and
     ffmpeg is no longer one. A scan's read cap is the `scanBytes` of the
     scan's answer (section 8.4).
+
+**Decided by the owner on 2026-12-26**, after a review of OMLP:
+
+48. The names of servers and of groups keep the strict cleaning, now
+    written here (section 9.1). OMLP's names keep joiners and flags since
+    then; these don't, because an operator chooses a peer by its name.

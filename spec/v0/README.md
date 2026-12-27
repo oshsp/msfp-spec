@@ -279,7 +279,8 @@ called, with a rotation and a revocation pulled in an answer
 ([core section 17](core.md#17-test-vectors)), the addresses of servers
 that can't be called (`uncallableAddresses` in `strict.json`), the
 discovery document's `base` (`bases`), what a receiver keeps of a
-`hello`'s versions (`helloVersions`), the destinations a server refuses
+`hello`'s versions (`helloVersions`), what is stored of a server's or a
+group's name (`names` in `strict.json`), the destinations a server refuses
 to connect to (`destinations` in `strict.json`), what MSFP decides of
 OMLP's playing and fetching as it carries them: the purpose scan,
 the refusal of a capability list, a scan answer's `scanBytes`, a scan

@@ -13,12 +13,13 @@ import socket
 import ssl
 import struct
 import time
+import unicodedata
 import urllib.parse
 
 from . import ed25519
 # The encodings and JSON of OMLP's base (core 2.2, 2.3 name them).
 from omlp.base import (MAX_INT, WHITE_SPACE, NegativeZero, NonInteger, NotIJSON, b64u, check_media_name,  # noqa: F401
-                            clean_name, decimal, dumps, has_null, is_int, parse_ijson, unb64u)
+                            decimal, dumps, has_null, is_int, parse_ijson, unb64u)
 
 VERSION = 0  # the core and every part this suite speaks (core 10)
 REQUEST_LABEL = "msfp-0 request"
@@ -34,6 +35,22 @@ H_KEY, H_DATE, H_NONCE, H_SIG = "MSFP-Key", "MSFP-Date", "MSFP-Nonce", "MSFP-Sig
 
 def sha256hex(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def clean_name(s, limit=80):
+    """The name of a server or of a group as it is stored (core 9.1):
+    stricter than OMLP's names (base 2.1), with no joiner and no flag."""
+    out, space = [], False
+    for ch in s:
+        if ch in WHITE_SPACE:
+            if not space:
+                out.append(" ")
+            space = True
+            continue
+        space = False
+        out.append(ch)
+    t = "".join(ch for ch in "".join(out) if unicodedata.category(ch) not in ("Cc", "Cf")).strip(" ")
+    return t[:limit].strip(" ")
 
 
 def commitment(pub):

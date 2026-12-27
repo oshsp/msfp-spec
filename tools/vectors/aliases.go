@@ -39,7 +39,6 @@ var (
 	sameReason          = rules.SameReason
 	encode              = rules.Encode
 	mediaType           = rules.MediaType
-	cleanName           = rules.CleanName
 	checkIJSON          = rules.CheckIJSON
 	checkDecimal        = rules.CheckDecimal
 	checkInteger        = rules.CheckInteger

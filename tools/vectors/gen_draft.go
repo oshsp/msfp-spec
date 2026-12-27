@@ -435,6 +435,7 @@ func codeVerdicts(c core, allowHTTP bool) []verdict {
 			one("a code with a group", makeGroupCode(c.prefix, keyA.pub, secret, expires, gid, "Family", addrA)),
 			one("a group name of 80 code points", makeGroupCode(c.prefix, keyA.pub, secret, expires, gid, long[:160], addrA)),
 			one("a group name of 81 code points", makeGroupCode(c.prefix, keyA.pub, secret, expires, gid, long, addrA)),
+			one("a group name of 80 code points once its U+200D is removed", makeGroupCode(c.prefix, keyA.pub, secret, expires, gid, long[:158]+"\u200d"+long[:2], addrA)),
 			one("a flag byte of 2", rawCode(c.prefix, keyA.pub, secret, expires, append([]byte{2}, addrA...))),
 			one("a group name of 0 bytes", rawCode(c.prefix, keyA.pub, secret, expires, append(append(append([]byte{1}, gid...), 0), addrA...))),
 			one("a group name that isn't UTF-8", rawCode(c.prefix, keyA.pub, secret, expires, append(append(append([]byte{1}, gid...), 2, 0xff, 0xfe), addrA...))),

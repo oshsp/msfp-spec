@@ -105,8 +105,11 @@ access withdrawn, library no longer seen), are, in MSFP:
   suspended ([core section 12.6](core.md#126-revocation));
 - the library holding the copy is no longer offered to that peer.
 
-A ticket works only for the pairing it was given to, and never for a
-browser (section 2). A playback started before a peer's address changed
+A ticket is given to one pairing, and ends with that pairing's access.
+Until it ends, it opens its media for whoever holds it, but never for a
+browser (section 2): a media fetch isn't signed, and the owning server
+doesn't check who sends it. So a viewer's server keeps a peer's tickets
+to itself. A playback started before a peer's address changed
 keeps its URLs until it ends
 ([core section 13.2](core.md#132-a-peer-that-learns-of-a-move)).
 

@@ -47,7 +47,7 @@ if "--media" in sys.argv[:-1]:
 from msfpconf import ed25519  # noqa: E402
 from msfpconf.carrier import carrier_vectors_ok  # noqa: E402
 from msfpconf.wire import (Answer, Key, NotIJSON, answer_message, b64u, check_address, check_base,  # noqa: E402
-                           check_destination, check_uncallable_address, commitment, decimal,
+                           check_destination, check_uncallable_address, clean_name, commitment, decimal,
                            fingerprint, is_int, make_rotation, parse_code, parse_ijson, proof, read_revocation,
                            parse_code_group, read_rotation, request_message, unb64u)
 from omlp.vectorcheck import vectors_ok as media_vectors_ok  # noqa: E402
@@ -120,6 +120,13 @@ FAULTS = {
     "noqueue": ["MU2"],             # a play's queue ignored, though its tracks play (OMLP music 5.2)
     "stopticket": ["PB6"],          # the ticket still works after stop (OMLP fetching 4.2)
     "partsfile": ["PB13"],          # the file of a copy of several parts served (OMLP playing 2.7)
+    "extradropped": ["T11"],        # an extra left out when its title is listed under another library (OMLP listing 3.5)
+    "underhidden": ["T15"],         # nothing listed under a key that isn't listed itself (OMLP listing 3.6)
+    "stalerevision": ["T16"],       # an image and lyrics changed under the same revision (OMLP listing 4.3, music 6)
+    "quietrevision": ["T16"],       # a new revision, the title not sent as changed (OMLP listing 3.2)
+    "norequestid": ["PB28"],        # requestId ignored: a second playback (OMLP playing 2.3; playback 2)
+    "looserequestid": ["PB28"],     # another request with a requestId given the first's answer (OMLP playing 2.3)
+    "endedrequestid": ["PB28"],     # a play sent again once its playback ended started anew (OMLP playing 2.3)
     "olddate": ["G1"],              # dates outside the 5 minutes accepted (core 6.4)
     "nonce500": ["G1"],             # a nonce that isn't base64url of 16 bytes answered 500, not the unsigned 404 (core 6.4)
     "dupheader": ["G2"],            # a signature header sent twice accepted (core 2.4)
@@ -129,8 +136,10 @@ FAULTS = {
 # Faults in a run of their own: forcepaired changes the pairing itself
 # (no hello from the server, W4 fails), which would change what every
 # later check sees; flippaused sends paused true in the reports that
-# nopaused leaves it out of, and quietpause sends none.
+# nopaused leaves it out of, and quietpause sends none; emptynext fails
+# every reading of the catalog, so the checks that need its titles don't run.
 ALONE = {
+    "emptynext": ["T1"],            # an empty next after the last title (OMLP listing 3.1: absent)
     "forcepaired": ["W2", "W3"],    # a peer's hello paired moves a pairing still waiting for the operator to paired (core 7.1)
     "flippaused": ["VW5"],          # as a viewer, paused flipped every 10 s, the viewer doing nothing (OMLP playing 3)
 }
@@ -218,6 +227,8 @@ def vectors():
         except ValueError:
             ok = False
         expect("codes", c["name"], c["valid"], ok)
+    for c in st["names"]:
+        expect("names", c["name"], c["output"], clean_name(c["text"]))
     for c in st["bases"]:
         expect("bases", c.get("text", ""), c["valid"], check_base(c.get("text", "")) is None)
     for c in st["destinations"]:
