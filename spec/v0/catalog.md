@@ -212,8 +212,8 @@ out of this part on 2026-11-17):
 
 4. **Language tags stay defined here** (then section 3), since `play`'s
    `audioLanguage` uses them whatever the content part; `video` uses them
-   in its copies' tracks. Since proposal 19 they are defined in MSFP
-   Media's base section 2.4.
+   in its copies' tracks. Since proposal 19 they are defined in OMLP's
+   base section 2.4.
 5. **With no content part on** between two servers, `libraries` still
    lists the libraries offered, and `titles` holds none of them
    (section 5).

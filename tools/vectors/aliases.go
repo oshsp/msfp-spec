@@ -3,8 +3,8 @@ package main
 import "omlp/tools/vectors/rules"
 
 // OMLP's rules and helpers, from omlp's generator (the rules
-// package), by the names this program's code uses. MSFP depends on MSFP
-// Media, never the reverse.
+// package), by the names this program's code uses. MSFP depends on OMLP,
+// never the reverse.
 
 type (
 	obj                = rules.Object

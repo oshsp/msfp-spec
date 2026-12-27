@@ -14,6 +14,8 @@ copies are described, listed, played and fetched, is
 Protocol, a language of its own ([proposal 19](proposals/0019-omlp.md)). Servers pair by
 hand, from a one-line code, or through a group.
 
+MSFP is one of the [Open Self-Hosted Server Protocols](https://github.com/oshsp).
+
 **Status: version 0, a draft.** Anything may change between drafts;
 version 1 will be the first stable version.
 

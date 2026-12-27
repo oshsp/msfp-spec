@@ -263,6 +263,6 @@ form, to be confirmed:
 18. **Segments keep their own type rule** (fetching section 3): only the
     file is relayed with the copy's `mediaType`.
 
-**Proposal 19** (adopted 2026-11-26): the fetching rules moved to MSFP
-Media's fetching; this part keeps the stream root, the certificates,
+**Proposal 19** (adopted 2026-11-26): the fetching rules moved to OMLP's
+fetching; this part keeps the stream root, the certificates,
 who may fetch, the carrier's endings of a ticket, and scans.

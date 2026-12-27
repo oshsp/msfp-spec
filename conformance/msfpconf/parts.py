@@ -1,8 +1,8 @@
 """MSFP's checks of the parts that carry OMLP (spec/v0/catalog.md,
 playback.md, media.md): a libraries answer's limits (playback 5), the
 owner's switch of local titles (catalog 5), a race for the last stream
-(playback 6.2) and the purpose scan (playback 8, media 4.2). MSFP
-Media's checks are omlp's (omlp.checks); the carrier
+(playback 6.2) and the purpose scan (playback 8, media 4.2). OMLP's
+checks are omlp's (omlp.checks); the carrier
 (carrier.py) runs these in their place among them."""
 
 import concurrent.futures

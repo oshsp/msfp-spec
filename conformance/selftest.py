@@ -134,8 +134,8 @@ ALONE = {
     "forcepaired": ["W2", "W3"],    # a peer's hello paired moves a pairing still waiting for the operator to paired (core 7.1)
     "flippaused": ["VW5"],          # as a viewer, paused flipped every 10 s, the viewer doing nothing (OMLP playing 3)
 }
-# Faults in a pass of their own: in the choice of copy and audio (MSFP
-# Media playing 2.6), since playing another copy than the one the checks
+# Faults in a pass of their own: in the choice of copy and audio (OMLP
+# playing 2.6), since playing another copy than the one the checks
 # expect would hide the faults of the first pass aimed at that copy's
 # tracks and fonts; and in the viewer's reports, which quietpause would
 # hide.

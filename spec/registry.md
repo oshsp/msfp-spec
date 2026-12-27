@@ -6,8 +6,8 @@ The registry moved to OMLP with
 lists the values of the open fields that describe media (codecs,
 subtitle formats, container media types, `hdr`, `edition`,
 `extraType`, segment kinds, roles, `objects`, `threeD`, music types)
-and the schemes of title keys and of `ids`, for every version of MSFP
-Media, and so for every version of MSFP that carries it. A new codec or
+and the schemes of title keys and of `ids`, for every version of OMLP,
+and so for every version of MSFP that carries it. A new codec or
 scheme is an entry there.
 
 MSFP has no entries of its own. What it adds to the language, the
